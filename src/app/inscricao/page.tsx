@@ -13,7 +13,7 @@ export default function Inscricao() {
         <p className="mt-3 text-neutral-300">Preencha os seus dados para aderir à AMMO.</p>
         <Formulario />
       </main>
-      <Rodape base="/" />
+      <Rodape />
     </>
   );
 }

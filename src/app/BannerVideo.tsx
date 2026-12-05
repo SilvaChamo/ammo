@@ -154,7 +154,7 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
   }
 
   return (
-    <section className="relative flex min-h-[calc(100svh-93px)] flex-col sm:min-h-[calc(100svh-65px)]">
+    <section className="relative flex min-h-[calc(100svh-117px)] flex-col sm:min-h-[calc(100svh-93px)] md:min-h-[calc(100svh-65px)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">
         {carregar &&
           [0, 1].map((n) => (

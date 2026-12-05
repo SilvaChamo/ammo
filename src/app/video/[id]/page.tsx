@@ -34,7 +34,7 @@ export default function PaginaDoVideo({ params }: PageProps<"/video/[id]">) {
       <Suspense fallback={<main className="min-h-screen" />}>
         <Conteudo params={params} />
       </Suspense>
-      <Rodape base="/" />
+      <Rodape />
     </>
   );
 }

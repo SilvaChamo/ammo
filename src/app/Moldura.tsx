@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-// base: vazio na página inicial; "/" nas outras páginas, para os atalhos voltarem à inicial.
 const MENU = [
-  { href: "#funcionalidades", texto: "Funcionalidades" },
-  { href: "#artistas", texto: "Artistas" },
-  { href: "#novidades", texto: "Novidades" },
+  { href: "/#artistas", texto: "Música" },
+  { href: "/bandas", texto: "Bandas" },
+  { href: "/estudios", texto: "Estúdios" },
+  { href: "/eventos", texto: "Eventos" },
+  { href: "/#novidades", texto: "Novidades" },
+  { href: "/contactos", texto: "Contactos" },
 ];
 
 const FORMATO = "group/botao inline-flex items-center justify-center rounded-full font-bold transition-opacity hover:opacity-85";
@@ -52,19 +54,20 @@ export function Seta({ cor = "bg-black", grande = false }: { cor?: string; grand
   );
 }
 
+// base: vazio na página inicial; "/" nas outras, para o logotipo voltar à inicial.
 export function Cabecalho({ base = "" }: { base?: string }) {
   return (
     <header className="sticky top-0 z-10 border-b border-white/10 bg-black">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
         {/* As margens negativas deixam o logotipo crescer sem mexer na altura do cabeçalho. */}
         <a href={`${base}#inicio`} className="-my-3 shrink-0">
-          <Image src="/logo-ammo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={56} height={56} loading="eager" className="h-14 w-14 rounded-full bg-[#355734] p-0.5" />
+          <Image src="/logo-ammo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={56} height={56} loading="eager" className="h-11 w-21 bg-[#355735] object-contain" />
         </a>
-        <nav aria-label="Principal" className="order-3 flex w-full gap-6 text-[13px] font-bold sm:order-none sm:w-auto">
+        <nav aria-label="Principal" className="order-3 flex w-full flex-wrap gap-x-4 gap-y-1 text-sm font-bold md:order-none md:w-auto">
           {MENU.map((item) => (
-            <a key={item.href} href={base + item.href} className="hover:text-[#fcd116]">
+            <Link key={item.href} href={item.href} className="hover:text-[#fcd116]">
               {item.texto}
-            </a>
+            </Link>
           ))}
         </nav>
         <Link href="/inscricao" className={`${BOTAO} bg-white text-black`}>
@@ -76,19 +79,34 @@ export function Cabecalho({ base = "" }: { base?: string }) {
   );
 }
 
-export function Rodape({ base = "" }: { base?: string }) {
+export function Rodape() {
   return (
     <footer className="px-6 py-12 text-[13px] text-neutral-400">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row">
         <p>© 2026 Associação dos Músicos Moçambicanos</p>
         <nav aria-label="Rodapé" className="flex flex-wrap gap-6">
           {MENU.map((item) => (
-            <a key={item.href} href={base + item.href} className="hover:text-white">
+            <Link key={item.href} href={item.href} className="hover:text-white">
               {item.texto}
-            </a>
+            </Link>
           ))}
         </nav>
       </div>
     </footer>
+  );
+}
+
+// Página de um item do menu que ainda não tem conteúdo.
+export function EmPreparacao({ titulo }: { titulo: string }) {
+  return (
+    <>
+      <Cabecalho base="/" />
+      <main className="mx-auto min-h-[60vh] w-full max-w-7xl px-6 py-16">
+        <Antetitulo>Em preparação</Antetitulo>
+        <h1 className="mt-3 text-3xl font-extrabold lg:text-5xl">{titulo}</h1>
+        <p className="mt-4 text-neutral-300">Esta página ainda está a ser preparada.</p>
+      </main>
+      <Rodape />
+    </>
   );
 }

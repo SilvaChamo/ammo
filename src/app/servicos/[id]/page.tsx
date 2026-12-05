@@ -24,7 +24,7 @@ export default function PaginaDoServico({ params }: PageProps<"/servicos/[id]">)
       <Suspense fallback={<main className="min-h-screen" />}>
         <Conteudo params={params} />
       </Suspense>
-      <Rodape base="/" />
+      <Rodape />
     </>
   );
 }

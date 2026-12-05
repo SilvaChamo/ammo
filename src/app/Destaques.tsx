@@ -9,15 +9,15 @@ const colorida = (palavra: string) => <span className={COR}>{palavra}</span>;
 // Slides de texto do banner. Os ganhos descritos são os do plano da AMMO.
 const SLIDES = [
   {
-    linhas: ["O som da música", colorida("moçambicana"), "reside aqui"],
-    texto: "Faça crescer o seu público, ganhe com as suas obras e cuide da sua carreira na plataforma da Associação dos Músicos Moçambicanos.",
+    linhas: ["Onde o que mais", "importa é a sua", colorida("música")],
+    texto: "Construa sua base de fãs, desenvolva seu negócio e crie um mundo ao redor da sua música.",
   },
   {
     linhas: ["Monetize as suas", <>{colorida("músicas")} e ganhe</>, "sobre o que produz"],
     texto: "Cada download e cada reprodução contam, tal como as assinaturas e a publicidade. A receita fica registada e chega ao seu telemóvel.",
   },
   {
-    linhas: ["Localmente, a música", <>{colorida("moçambicana")} vale mais</>, "que a estrangeira"],
+    linhas: ["Localmente, a", <>música {colorida("moçambicana")}</>, "vale mais"],
     texto: "Obras registadas em seu nome, contas transparentes sobre as reproduções e o benefício de um seguro de vida.",
   },
 ];
