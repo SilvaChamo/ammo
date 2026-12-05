@@ -57,6 +57,8 @@ body {
   padding-inline: calc(var(--enchimento) + var(--largo) * var(--margem));
   border-top-left-radius: calc((1 - var(--largo)) * 1.5rem);
   border-top-right-radius: calc((1 - var(--largo)) * 1.5rem);
+  /* A sombra é só para cima e para os lados: por baixo via-se uma mancha sobre os separadores. */
+  clip-path: inset(-40px -40px 0);
 }
 
 /* No telemóvel vão de ponta a ponta. */
