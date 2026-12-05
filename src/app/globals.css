@@ -2,6 +2,22 @@
 
 @theme inline {
   --font-sans: var(--font-fonte);
+  --container-7xl: 1300px; /* largura do site (max-w-7xl) */
+  /* Largura do conteúdo do cabeçalho (1300px menos as margens): as secções e o rodapé não passam dela. */
+  --container-miolo: 78.25rem;
+}
+
+/* O texto cresce com a largura do ecrã: o mínimo é o do telemóvel. Botões e campos ficam com 13px. */
+@theme {
+  --text-xs: clamp(0.75rem, 0.65rem + 0.25vw, 0.9375rem);
+  --text-nota: clamp(0.8125rem, 0.69rem + 0.3vw, 1rem);
+  --text-base: clamp(1rem, 0.88rem + 0.28vw, 1.1875rem);
+  --text-lg: clamp(1.125rem, 0.97rem + 0.35vw, 1.3125rem);
+}
+
+/* Todas as descrições têm o tamanho base do texto: 13px no telemóvel, 15px a 1300px. */
+body {
+  font-size: var(--text-nota);
 }
 
 html {
@@ -26,6 +42,41 @@ h1 {
 body {
   background: #000;
   color: #fff;
+}
+
+/*
+  Blocos dos serviços: ficam dentro dos limites do conteúdo. Os que se fixam esticam à largura toda um pouco antes de
+  parar (--largo vai de 0 a 1 com o scroll, ver Pulsar). A margem e o enchimento mudam ao contrário um do outro, para o
+  texto não sair do lugar.
+*/
+.bloco {
+  --largo: 0;
+  --margem: max(24px, (100% - 78.25rem) / 2);
+  --enchimento: 24px;
+  margin-inline: calc((1 - var(--largo)) * var(--margem));
+  padding-inline: calc(var(--enchimento) + var(--largo) * var(--margem));
+  border-top-left-radius: calc((1 - var(--largo)) * 1.5rem);
+  border-top-right-radius: calc((1 - var(--largo)) * 1.5rem);
+}
+
+/* No telemóvel vão de ponta a ponta. */
+@media (width < 48rem) {
+  .bloco {
+    --margem: 0px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bloco {
+    --enchimento: 48px;
+  }
+}
+
+/* A barra do topo, já preta, desce de cima. */
+@keyframes descer {
+  from {
+    translate: 0 -100%;
+  }
 }
 
 /* Fundo da bola preta das setas, com o rato: verde, amarelo e vermelho da bandeira, a pulsar. */

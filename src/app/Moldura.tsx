@@ -1,9 +1,15 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import ListaASubir from "./ListaASubir";
+import { Mega, MEGA_MUSICA, MEGA_VIDEOS } from "./menu";
+import MenuMovel from "./MenuMovel";
+import Topo from "./Topo";
+import VideosAPassar from "./VideosAPassar";
 
-const MENU = [
-  { href: "/#artistas", texto: "Música" },
+const MENU: { href: string; texto: string; mega?: Mega }[] = [
+  { href: "/sons-de-mocambique", texto: "Música", mega: MEGA_MUSICA },
+  { href: "/sons-de-mocambique/videos", texto: "Vídeos", mega: MEGA_VIDEOS },
   { href: "/bandas", texto: "Bandas" },
   { href: "/estudios", texto: "Estúdios" },
   { href: "/eventos", texto: "Eventos" },
@@ -19,7 +25,7 @@ export const BOTAO_GRANDE = `${FORMATO} h-12 gap-4 pl-6 pr-1.5 text-base`;
 export function Antetitulo({ centrado = false, className = "", children }: { centrado?: boolean; className?: string; children: ReactNode }) {
   const traco = <span aria-hidden="true" className="h-0.5 w-10 shrink-0 bg-current" />;
   return (
-    <p className={`flex items-center gap-3 text-[13px] font-bold uppercase tracking-widest text-[#fcd116] ${centrado ? "justify-center" : ""} ${className}`}>
+    <p className={`flex items-center gap-3 text-nota font-bold uppercase tracking-widest text-[#fcd116] ${centrado ? "justify-center" : ""} ${className}`}>
       {traco}
       {children}
       {centrado && traco}
@@ -54,35 +60,104 @@ export function Seta({ cor = "bg-black", grande = false }: { cor?: string; grand
   );
 }
 
-// base: vazio na página inicial; "/" nas outras, para o logotipo voltar à inicial.
-export function Cabecalho({ base = "" }: { base?: string }) {
+// Mega menu, à largura do cabeçalho: à esquerda o título e a descrição; depois as categorias e o que há de recente.
+// Ligações simples (<a>): é com a mudança do «#» que a página de destino escolhe o que mostrar.
+function PainelDoMenu({ titulo, descricao, categorias, lista, videos }: Mega) {
+  const cabecalho = "titulo border-b border-white/15 pb-2 text-base text-[#fcd116]";
   return (
-    <header className="sticky top-0 z-10 border-b border-white/10 bg-black">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4">
+    // A abrir e a fechar há uma pequena espera: o rato pode passar entre dois menus, a caminho do painel, sem o perder.
+    <div className="invisible absolute inset-x-0 top-full z-20 border-y border-white/15 bg-black/80 text-left backdrop-blur-md transition-[visibility] delay-200 duration-0 group-focus-within:visible group-focus-within:delay-0 group-hover:visible group-hover:delay-150">
+      <div className="mx-auto grid max-w-7xl grid-cols-[1.4fr_10rem_1.4fr] gap-8 px-6 py-8">
+        <div>
+          <p className="titulo text-3xl lg:text-4xl">{titulo}</p>
+          <p className="mt-3 text-nota text-neutral-400">{descricao}</p>
+        </div>
+        <div className="min-w-0">
+          <p className={cabecalho}>Categorias</p>
+          <ul className="mt-2 text-nota">
+            {categorias.map((l) => (
+              <li key={l.href} className="odd:bg-white/5">
+                <a href={l.href} className="block truncate px-2 py-1.5 hover:text-[#fcd116]">
+                  {l.texto}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {videos ? (
+          <VideosAPassar videos={videos} />
+        ) : (
+          <div className="min-w-0">
+            <p className={cabecalho}>Últimas músicas</p>
+            <ListaASubir ligacoes={lista} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// base: vazio na página inicial; "/" nas outras, para o logotipo voltar à inicial. fundoAderir: fundo do «Quero aderir» no topo.
+export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fundoAderir?: string }) {
+  return (
+    <Topo>
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-6 px-6 py-6">
         {/* As margens negativas deixam o logotipo crescer sem mexer na altura do cabeçalho. */}
         <a href={`${base}#inicio`} className="-my-3 shrink-0">
-          <Image src="/logo-ammo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={56} height={56} loading="eager" className="h-11 w-21 bg-[#355735] object-contain" />
+          <Image src="/logo-ammo-sem-fundo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={58} height={56} loading="eager" className="h-14 w-auto" />
         </a>
-        <nav aria-label="Principal" className="order-3 flex w-full flex-wrap gap-x-4 gap-y-1 text-sm font-bold md:order-none md:w-auto">
-          {MENU.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-[#fcd116]">
-              {item.texto}
-            </Link>
-          ))}
+        <nav aria-label="Principal" className="hidden gap-x-4 text-[length:min(var(--text-base)-1px,1.0625rem)] md:flex lg:gap-x-6">
+          {MENU.map((item) =>
+            item.mega ? (
+              // Abre com o rato, com o teclado e com o toque (o botão fica com o foco).
+              // O grupo estica até ao painel e até meio do intervalo para cada lado, sem mudar nada à vista:
+              // assim o rato não perde o menu no caminho.
+              <div key={item.href} className="group -mx-2 -my-8 px-2 py-8 lg:-mx-3 lg:px-3">
+                <button type="button" aria-haspopup="true" className="cursor-pointer hover:text-[#fcd116] group-focus-within:text-[#fcd116] group-hover:text-[#fcd116]">
+                  {item.texto}
+                </button>
+                <PainelDoMenu {...item.mega} />
+              </div>
+            ) : (
+              <Link key={item.href} href={item.href} className="hover:text-[#fcd116]">
+                {item.texto}
+              </Link>
+            ),
+          )}
         </nav>
-        <Link href="/inscricao" className={`${BOTAO} bg-white text-black`}>
-          Quero aderir
-          <Seta />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/inscricao" className={`${BOTAO} text-[15px]! text-white group-data-[rolou]/topo:bg-white group-data-[rolou]/topo:text-black ${fundoAderir}`}>
+            Quero aderir
+            <Seta />
+          </Link>
+          <MenuMovel>
+            {MENU.map((item) =>
+              item.mega ? (
+                <div key={item.href}>
+                  <p className="py-2">{item.texto}</p>
+                  {item.mega.categorias.map((c) => (
+                    <a key={c.href} href={c.href} className="block py-2 pl-5 text-neutral-300 hover:text-[#fcd116]">
+                      {c.texto}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <Link key={item.href} href={item.href} className="block py-2 hover:text-[#fcd116]">
+                  {item.texto}
+                </Link>
+              ),
+            )}
+          </MenuMovel>
+        </div>
       </div>
-    </header>
+    </Topo>
   );
 }
 
 export function Rodape() {
   return (
-    <footer className="px-6 py-12 text-[13px] text-neutral-400">
-      <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row">
+    <footer className="px-6 py-12 text-nota text-neutral-400">
+      <div className="mx-auto flex max-w-miolo flex-col justify-between gap-6 md:flex-row">
         <p>© 2026 Associação dos Músicos Moçambicanos</p>
         <nav aria-label="Rodapé" className="flex flex-wrap gap-6">
           {MENU.map((item) => (

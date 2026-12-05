@@ -16,7 +16,7 @@ export default function Formulario() {
     return (
       <div role="status" className="mt-8 rounded-lg bg-[#007a5e] p-6">
         <h2 className="text-2xl">Inscrição recebida</h2>
-        <p className="mt-2 text-[13px]">Obrigado, {v?.nome}. O seu pedido ficou registado e aguarda a aprovação da direcção.</p>
+        <p className="mt-2 text-nota">Obrigado, {v?.nome}. O seu pedido ficou registado e aguarda a aprovação da direcção.</p>
         <Link href="/" className={`${BOTAO} mt-4 bg-white text-black`}>
           Voltar ao início
           <Seta />
@@ -25,7 +25,7 @@ export default function Formulario() {
     );
 
   return (
-        <form action={enviar} className="mt-8 grid gap-6 text-[13px] font-bold sm:grid-cols-2">
+        <form action={enviar} className="mt-8 grid gap-6 text-nota font-bold sm:grid-cols-2">
           <label>
             Nome completo
             <input name="nome" defaultValue={v?.nome} required autoComplete="name" placeholder="O seu nome" className={CAMPO} />

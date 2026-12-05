@@ -42,3 +42,10 @@ next-env.d.ts
 
 # Inscrições recebidas (dados pessoais: nunca no Git)
 /dados/
+
+# Músicas: ficam no computador e no servidor, nunca no Git
+/public/Músicas/
+/public/musicas-convertidas/
+
+# Plano interno
+/PLANO-MONETIZACAO.md

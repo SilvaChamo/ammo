@@ -1,21 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { VIDEOS_COM_IMAGEM } from "./catalogo";
 import { VIDEOS } from "./lista-videos";
-import { ORIGEM, usePausarAoSair } from "./pausar";
+import { avisarQueVaiTocar, ORIGEM, useCalarQuandoOutroToca, usePausarAoSair } from "./pausar";
 
-// Sem limite de músicas, mas uma só por artista (contando as participações): primeiro estas, depois o resto da lista.
+// Todos os vídeos do site, sem limite: primeiro estes, depois a lista e os restantes. Um vídeo novo no catálogo entra sozinho.
 const PRIMEIRAS = ["E8ygAuWBQJ4", "4RzRRa93evg", "ZM_mcDMd4Do", "ltuEI5hQweM"];
-const artistas = new Set<string>();
-const MUSICAS = [...PRIMEIRAS.map((id) => VIDEOS.find((v) => v.id === id)!), ...VIDEOS].filter((v) => {
-  const nomes = v.artista.split(" com ");
-  if (nomes.some((n) => artistas.has(n))) return false;
-  nomes.forEach((n) => artistas.add(n));
-  return true;
-});
+const MUSICAS = [...new Map([...PRIMEIRAS.map((id) => VIDEOS.find((v) => v.id === id)!), ...VIDEOS, ...VIDEOS_COM_IMAGEM].map((v) => [v.id, v])).values()];
 
-const PREPARAR = 12; // segundos antes do fim em que o vídeo seguinte começa a ser carregado
+const PREPARAR = 5; // segundos de música depois dos quais o vídeo seguinte é carregado: fica com a música toda para o fazer
 const TROCAR = 0.8; // segundos antes do fim em que se passa para ele, antes do ecrã final do YouTube
 
 const REDONDO =
@@ -30,7 +25,7 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
   const [parado, setParado] = useState(false);
   const [som, setSom] = useState(false);
   const [vista, setVista] = useState({ leitor: 0, musica: 0 });
-  const troca = useRef({ leitor: 0, musica: 0, alvo: 0, fase: "tocar" as "tocar" | "preparar" | "pronto" | "entrar", som: false, parado: false });
+  const troca = useRef({ leitor: 0, musica: 0, alvo: 0, fase: "tocar" as "tocar" | "preparar" | "pronto" | "entrar", som: false, parado: false, passo: 1 });
   usePausarAoSair(leitorA);
   usePausarAoSair(leitorB);
   const dados = useRef([0, 1].map(() => ({ ouvido: false, estado: -1, tempo: 0, duracao: 0 })));
@@ -73,24 +68,26 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
 
       // Um vídeo que o YouTube recusa mostrar aqui é saltado.
       if (event === "onError" && n === outro && t.fase !== "tocar") {
-        preparar((t.alvo + 1) % MUSICAS.length);
+        // Salta no sentido em que se ia: a andar para trás, voltar para a frente prendia o botão aqui.
+        preparar((t.alvo + t.passo + MUSICAS.length) % MUSICAS.length);
         return;
       }
 
-      if (t.fase === "tocar" && falta < PREPARAR) {
+      if (t.fase === "tocar" && (activo.tempo > PREPARAR || activo.estado === 0)) {
         t.fase = "preparar";
+        t.passo = 1;
         preparar((t.musica + 1) % MUSICAS.length);
       } else if (t.fase === "preparar" && n === outro && d.estado === 1) {
         t.fase = "pronto";
         comando(outro, "pauseVideo");
         comando(outro, "seekTo", 0, true);
       }
-      if ((t.fase === "preparar" || t.fase === "pronto") && (activo.estado === 0 || falta < TROCAR)) {
+      if (!t.parado && (t.fase === "preparar" || t.fase === "pronto") && (activo.estado === 0 || falta < TROCAR)) {
         t.fase = "entrar";
         comando(outro, "playVideo");
       } else if (t.fase === "entrar" && n === outro && d.estado === 1) {
-        if (t.som) comando(outro, "unMute");
         if (t.parado) comando(outro, "pauseVideo");
+        if (t.som) comando(outro, "unMute");
         comando(t.leitor, "mute");
         comando(t.leitor, "pauseVideo");
         t.leitor = outro;
@@ -129,7 +126,25 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
     return () => clearTimeout(t);
   }, []);
 
+  // Com o som ligado, quem sai da página não o ouve voltar sozinho: fica parado até carregar em «Tocar».
+  useLayoutEffect(() => {
+    const t = troca.current;
+    return () => {
+      if (!t.som) return;
+      t.parado = true;
+      setParado(true);
+    };
+  }, []);
+
+  // Outro vídeo foi clicado: o fundo pára e o botão passa a «Tocar».
+  useCalarQuandoOutroToca("fundo", () => {
+    comando(troca.current.leitor, "pauseVideo");
+    troca.current.parado = true;
+    setParado(true);
+  });
+
   function alternar() {
+    if (parado) avisarQueVaiTocar("fundo");
     if (!carregar) setCarregar(true);
     else comando(troca.current.leitor, parado ? "playVideo" : "pauseVideo");
     troca.current.parado = !parado;
@@ -141,21 +156,26 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
     const t = troca.current;
     if (!dados.current[1 - t.leitor].ouvido) return; // o leitor escondido ainda não respondeu
     const base = t.fase === "entrar" ? t.alvo : t.musica;
+    avisarQueVaiTocar("fundo");
     t.fase = "entrar";
+    t.passo = passo;
     t.parado = false;
     setParado(false);
     preparar((base + passo + MUSICAS.length) % MUSICAS.length);
   }
 
   function alternarSom() {
+    if (!som && !parado) avisarQueVaiTocar("fundo");
     troca.current.som = !som;
     comando(troca.current.leitor, som ? "mute" : "unMute");
     setSom(!som);
   }
 
+  // A secção sobe por baixo da barra do topo (81px de altura), que é transparente.
   return (
-    <section className="relative flex min-h-[calc(100svh-117px)] flex-col sm:min-h-[calc(100svh-93px)] md:min-h-[calc(100svh-65px)]">
+    <section className="relative -mt-[81px] flex min-h-svh flex-col pt-[81px]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">
+        {/* Os 200px a mais empurram o título do YouTube para fora da vista, sem ampliar o vídeo. */}
         {carregar &&
           [0, 1].map((n) => (
             <iframe
@@ -163,19 +183,19 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
               ref={n ? leitorB : leitorA}
               tabIndex={-1}
               title="Vídeos de artistas moçambicanos"
-              className={`absolute left-1/2 top-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${vista.leitor === n ? "opacity-100" : "opacity-0"}`}
+              className={`absolute left-1/2 top-1/2 h-[calc(max(100cqh,56.25cqw)+200px)] w-[max(100cqw,177.78cqh)] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${vista.leitor === n ? "opacity-100" : "opacity-0"}`}
               src={`${ORIGEM}/embed/${MUSICAS[n].id}?autoplay=${n ? 0 : 1}&mute=1&controls=0&playsinline=1&rel=0&disablekb=1&enablejsapi=1`}
               allow="autoplay; encrypted-media"
               referrerPolicy="strict-origin-when-cross-origin"
             />
           ))}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgb(0_81_63/0.85)_0%,rgb(0_0_0/0.65)_60%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.75)_75%)]" />
       </div>
       <div className="relative flex flex-1 flex-col justify-center">
         {children}
         <div className="absolute inset-x-0 bottom-3 z-[1] mx-auto flex max-w-7xl items-center justify-end gap-2 px-6">
           {carregar && (
-            <p className="min-w-0 truncate text-[13px] text-neutral-200">
+            <p className="min-w-0 truncate text-nota text-neutral-200">
               <Link href={`/video/${MUSICAS[vista.musica].id}`} className="hover:underline" title="Ver na página do vídeo">
                 <strong className="font-bold text-white">{MUSICAS[vista.musica].artista}</strong> –{" "}
                 {MUSICAS[vista.musica].titulo}

@@ -2,9 +2,17 @@
 
 import { ReactNode, useEffect, useState } from "react";
 
-const COR = "bg-[linear-gradient(90deg,#00e08a,#fcd116_55%,#ff3b57)] bg-clip-text text-transparent";
-
-const colorida = (palavra: string) => <span className={COR}>{palavra}</span>;
+// Só o contorno, sem fundo. O contorno não aceita degradé: cada letra leva o seu tom, do verde ao amarelo e ao vermelho.
+const colorida = (palavra: string) =>
+  [...palavra].map((letra, i) => {
+    const t = i / (palavra.length - 1);
+    const cor = t < 0.55 ? `color-mix(in srgb, #fcd116 ${(t / 0.55) * 100}%, #00e08a)` : `color-mix(in srgb, #ff3b57 ${((t - 0.55) / 0.45) * 100}%, #fcd116)`;
+    return (
+      <span key={i} className="text-transparent" style={{ WebkitTextStroke: `0.022em ${cor}` }}>
+        {letra}
+      </span>
+    );
+  });
 
 // Slides de texto do banner. Os ganhos descritos são os do plano da AMMO.
 const SLIDES = [
