@@ -45,13 +45,13 @@ body {
 }
 
 /*
-  Blocos dos serviços: ficam dentro dos limites do conteúdo. Os que se fixam esticam à largura toda um pouco antes de
+  Blocos dos serviços: o conteúdo alinha com o do cabeçalho; o fundo sobra 24px para cada lado. Os que se fixam esticam à largura toda um pouco antes de
   parar (--largo vai de 0 a 1 com o scroll, ver Pulsar). A margem e o enchimento mudam ao contrário um do outro, para o
   texto não sair do lugar.
 */
 .bloco {
   --largo: 0;
-  --margem: max(24px, (100% - 78.25rem) / 2);
+  --margem: max(0px, (100% - 78.25rem) / 2 - 24px);
   --enchimento: 24px;
   margin-inline: calc((1 - var(--largo)) * var(--margem));
   padding-inline: calc(var(--enchimento) + var(--largo) * var(--margem));
@@ -65,12 +65,6 @@ body {
 @media (width < 48rem) {
   .bloco {
     --margem: 0px;
-  }
-}
-
-@media (min-width: 64rem) {
-  .bloco {
-    --enchimento: 48px;
   }
 }
 
