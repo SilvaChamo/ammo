@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-fonte);
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+/* A Play vai até ao 700: o contorno da mesma cor engrossa um pouco mais os títulos. */
+h1,
+h2,
+h3,
+.titulo {
+  font-weight: 700;
+  -webkit-text-stroke: 0.015em currentColor;
+}
+
+h1 {
+  font-weight: 900;
+  -webkit-text-stroke: 0.045em currentColor;
+}
+
+body {
+  background: #000;
+  color: #fff;
+}
+
+/* Fundo da bola preta das setas, com o rato: verde, amarelo e vermelho da bandeira, a pulsar. */
+@keyframes bandeira {
+  0%,
+  100% {
+    background-color: #007a5e;
+    color: #fff;
+    transform: scale(1);
+  }
+  16%,
+  50%,
+  83% {
+    transform: scale(1.14);
+  }
+  33% {
+    background-color: #fcd116;
+    color: #000;
+    transform: scale(1);
+  }
+  66% {
+    background-color: #d21034;
+    color: #fff;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
