@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import CabecalhoDePerfil from "../CabecalhoDePerfil";
+import { dia, mesEAno, NOTICIAS } from "../dados-noticias";
 import { Cabecalho, Rodape } from "../Moldura";
 import Noticias from "../Noticias";
 
@@ -8,10 +11,29 @@ export default function PaginaDasNoticias() {
   return (
     <>
       <Cabecalho base="/" />
-      <main className="min-h-[60vh] px-6 py-16">
-        <div className="mx-auto max-w-miolo">
-          <h1 className="text-3xl font-extrabold lg:text-5xl">Notícias</h1>
-          <Noticias />
+      <main>
+        <CabecalhoDePerfil
+          titulo="Notícias moçambicanas"
+          subtitulo="Ler notícias de música"
+          nomeDoSlide="Notícias recentes"
+          slides={NOTICIAS.map((n) => ({
+            chave: n.id,
+            foto: n.imagem,
+            rotulo: `${dia(n)} ${mesEAno(n)} · ${n.fonte.nome}`,
+            titulo: n.titulo,
+            bola: (
+              <Link href={`/noticias/${n.id}`} aria-label={`Ler: ${n.titulo}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black hover:bg-[#fcd116]">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </Link>
+            ),
+          }))}
+        />
+        <div className="px-6 py-16">
+          <div className="mx-auto max-w-miolo">
+            <Noticias />
+          </div>
         </div>
       </main>
       <Rodape />

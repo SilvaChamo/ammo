@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import CabecalhoDePerfil from "./CabecalhoDePerfil";
 import ListaASubir from "./ListaASubir";
 import { Mega, MEGA_MUSICA, MEGA_VIDEOS } from "./menu";
 import MenuMovel from "./MenuMovel";
@@ -172,13 +173,13 @@ export function Rodape() {
 }
 
 // Página de um item do menu que ainda não tem conteúdo.
-export function EmPreparacao({ titulo }: { titulo: string }) {
+export function EmPreparacao({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
   return (
     <>
       <Cabecalho base="/" />
+      <CabecalhoDePerfil titulo={titulo} subtitulo={subtitulo} />
       <main className="mx-auto min-h-[60vh] w-full max-w-7xl px-6 py-16">
         <Antetitulo>Em preparação</Antetitulo>
-        <h1 className="mt-3 text-3xl font-extrabold lg:text-5xl">{titulo}</h1>
         <p className="mt-4 text-neutral-300">Esta página ainda está a ser preparada.</p>
       </main>
       <Rodape />

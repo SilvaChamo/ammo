@@ -8,7 +8,7 @@ import Depoimentos from "./Depoimentos";
 import Destaques from "./Destaques";
 import { FUNCIONALIDADES, Funcionalidade } from "./funcionalidades";
 import { Antetitulo, BOTAO, BOTAO_GRANDE, Cabecalho, Rodape, Seta } from "./Moldura";
-import Noticias from "./Noticias";
+import CarrosselDeNoticias from "./CarrosselDeNoticias";
 import Pulsar from "./Pulsar";
 import Separadores from "./Separadores";
 
@@ -176,12 +176,12 @@ export default function Home() {
           <div className="mx-auto max-w-miolo">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="text-3xl font-extrabold lg:text-5xl">Em destaque</h2>
-              <Link href="/noticias" className={`${BOTAO} shrink-0 bg-[#fcd116] text-[15px]! text-black`}>
+              <Link href="/noticias" className={`${BOTAO_GRANDE} shrink-0 bg-[#fcd116] text-black`}>
                 Ver mais notícias
-                <Seta />
+                <Seta grande />
               </Link>
             </div>
-            <Noticias />
+            <CarrosselDeNoticias />
           </div>
         </section>
 

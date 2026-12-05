@@ -490,7 +490,7 @@ export default function SistemaDeAudio() {
           const toca = x.faixas.find((f) => f.id === actual);
           return {
             chave: x.chave,
-            foto: x.foto,
+            foto: `${x.foto}/maxresdefault`,
             rotulo: `${x.album ? "Álbum" : "Recente"} · ${x.artista}`,
             titulo: x.titulo,
             bola: <BolaDeTocar aTocar={!!toca && aTocar} nome={x.titulo} onClick={() => tocar(toca?.id ?? x.faixas[0].id)} />,
