@@ -174,14 +174,15 @@ export default function Home() {
 
         <section id="novidades" className="scroll-mt-28 bg-black px-6 py-20">
           <div className="mx-auto max-w-miolo">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-3xl font-extrabold lg:text-5xl">Em destaque</h2>
-              <Link href="/noticias" className={`${BOTAO_GRANDE} shrink-0 bg-[#fcd116] text-black`}>
-                Ver mais notícias
-                <Seta grande />
-              </Link>
-            </div>
-            <CarrosselDeNoticias />
+            <CarrosselDeNoticias
+              titulo={<h2 className="text-3xl font-extrabold lg:text-5xl">Em destaque</h2>}
+              botao={
+                <Link href="/noticias" className={`${BOTAO_GRANDE.replace("h-12", "h-[45px]")} shrink-0 bg-[#fcd116] text-black`}>
+                  Ver mais notícias
+                  <Seta grande />
+                </Link>
+              }
+            />
           </div>
         </section>
 
