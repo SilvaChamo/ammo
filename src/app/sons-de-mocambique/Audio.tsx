@@ -357,10 +357,10 @@ export default function SistemaDeAudio() {
     destaque.current?.scrollIntoView({ block: "center" });
   }, [partilhada]);
 
-  // Quem abre uma ligação partilhada (sem «menu-») ouve logo a música: entra a tocar, se o navegador deixar.
+  // Quem abre uma ligação partilhada ou uma música do menu ouve logo a música: entra a tocar, se o navegador deixar.
   const jaTocou = useRef("");
   useEffect(() => {
-    if (!partilhada || pedido.startsWith("menu-") || jaTocou.current === pedido) return;
+    if (!partilhada || jaTocou.current === pedido) return;
     jaTocou.current = pedido;
     tocar(partilhada.faixas[0].id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só quando muda a ligação
