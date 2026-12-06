@@ -1,8 +1,25 @@
 import type { Metadata } from "next";
-import { EmPreparacao } from "../Moldura";
+import { cacheLife, cacheTag } from "next/cache";
+import CabecalhoDePerfil from "../CabecalhoDePerfil";
+import { Cabecalho, Rodape } from "../Moldura";
+import { BANDAS } from "./dados";
+import ListaDeBandas from "./ListaDeBandas";
 
 export const metadata: Metadata = { title: "Bandas | AMMO" };
 
-export default function Bandas() {
-  return <EmPreparacao titulo="Bandas" subtitulo="Conhecer as bandas moçambicanas" />;
+export default async function Bandas() {
+  "use cache";
+  cacheLife("semana");
+  cacheTag("bandas");
+
+  return (
+    <>
+      <Cabecalho base="/" />
+      <main>
+        <CabecalhoDePerfil titulo="Bandas moçambicanas" subtitulo="Conhecer as bandas moçambicanas" />
+        <ListaDeBandas bandas={BANDAS} />
+      </main>
+      <Rodape />
+    </>
+  );
 }

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // «semana»: o conteúdo das páginas fica em cache 7 dias; gravar um item novo limpa-o com updateTag(etiqueta).
+  cacheLife: { semana: { stale: 300, revalidate: 604800, expire: 2592000 } },
   turbopack: {
     rules: {
       "*.css": {

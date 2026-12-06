@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
-import { EmPreparacao } from "../Moldura";
+import CabecalhoDePerfil from "../CabecalhoDePerfil";
+import { Cabecalho, Rodape } from "../Moldura";
+import Cartoes from "./Cartoes";
 
 export const metadata: Metadata = { title: "Contactos | AMMO" };
 
 export default function Contactos() {
-  return <EmPreparacao titulo="Contactos" subtitulo="Falar com a associação" />;
+  return (
+    <>
+      <Cabecalho base="/" />
+      <main>
+        <CabecalhoDePerfil titulo="Contactos" subtitulo="Falar com a associação" />
+        <div className="px-6 py-16">
+          <Cartoes />
+        </div>
+      </main>
+      <Rodape />
+    </>
+  );
 }
