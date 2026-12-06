@@ -64,7 +64,7 @@ export default function Destaques({ children }: { children: ReactNode }) {
           });
           return (
             <div key={i} className={`transition-[visibility] duration-300 [grid-area:1/1] ${activo ? "visible" : "invisible"}`}>
-              <h1 className="text-[clamp(1.5rem,min(4.8svh,calc((100vw-3rem)/11.2)),3rem)] leading-[1.05] tracking-tight lg:text-[clamp(2.25rem,min(8svh,5.2vw),4rem)]">
+              <h1 className="text-[clamp(1.5rem,min(6svh,calc((100vw-3rem)/8.6)),3rem)] leading-[1.05] tracking-tight lg:text-[clamp(2.25rem,min(8svh,5.2vw),4rem)]">
                 {slide.linhas.map((linha, n) => (
                   <span key={n} {...entrada(n)}>
                     {linha}{" "}

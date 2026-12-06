@@ -24,7 +24,7 @@ export default function PaginaDoEvento({ params }: PageProps<"/eventos/[id]">) {
   return (
     <>
       <Cabecalho base="/" />
-      <Suspense fallback={<main className="min-h-screen" />}>
+      <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
       <Rodape />
@@ -43,10 +43,10 @@ async function Conteudo({ params }: Pick<PageProps<"/eventos/[id]">, "params">) 
   return (
     <>
       {/* O cabeçalho leva o título do evento: lê-se o endereço aqui dentro. */}
-      <CabecalhoDePerfil titulo={e.titulo} subtitulo={`${e.seccao} · ${e.descricao}`} />
-    <main className="min-h-[60vh] px-6 py-16">
+      <CabecalhoDePerfil titulo={e.titulo} subtitulo={`${e.seccao} · ${e.descricao}`} voltar={{ href: "/eventos", texto: "Voltar aos eventos" }} />
+    <main className="min-h-[60vh] bg-[#181818] px-6 pb-16 pt-[22px]">
       <article className="mx-auto max-w-miolo">
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_22rem]">
+        <div className="grid items-start gap-[22px] lg:grid-cols-[1fr_22rem]">
           <div>
             <figure>
               <Image src={e.imagem} alt="" width={1280} height={720} unoptimized className="aspect-video w-full rounded-lg border border-white/20 object-cover" />
@@ -94,9 +94,30 @@ async function Conteudo({ params }: Pick<PageProps<"/eventos/[id]">, "params">) 
                 </ul>
               </>
             )}
+        {outros.length > 0 && (
+          <>
+            <h2 className="mt-10 text-2xl">A seguir</h2>
+            <ul className="mt-4 border-b border-white/15">
+              {outros.map((o) => (
+                <li key={o.id} className="border-t border-white/15 odd:bg-white/10">
+                  <Link href={`/eventos/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 hover:text-[#fcd116]">
+                    <span className="text-nota font-bold">{o.titulo}</span>
+                    <span className="text-xs text-neutral-400">
+                      {porExtenso(o.data)} · {o.cidade}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <Link href="/eventos#bilheteira" className={`${BOTAO} mt-8 bg-[#fcd116] text-black`}>
+          Ver a bilheteira
+          <Seta />
+        </Link>
           </div>
 
-          <aside className="rounded-lg border border-white/15 bg-[#181818] p-5 lg:sticky lg:top-28">
+          <aside className="rounded-lg border border-white/15 bg-black p-5 lg:sticky lg:top-28">
             {e.exemplo && <p className="mb-4 w-fit rounded bg-white px-2 py-0.5 text-xs font-bold text-black">Evento de exemplo</p>}
             <dl className="space-y-4 text-nota">
               {[
@@ -130,27 +151,6 @@ async function Conteudo({ params }: Pick<PageProps<"/eventos/[id]">, "params">) 
           </aside>
         </div>
 
-        {outros.length > 0 && (
-          <>
-            <h2 className="mt-16 text-2xl">A seguir</h2>
-            <ul className="mt-4 border-b border-white/15">
-              {outros.map((o) => (
-                <li key={o.id} className="border-t border-white/15 odd:bg-white/10">
-                  <Link href={`/eventos/${o.id}`} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 hover:text-[#fcd116]">
-                    <span className="text-nota font-bold">{o.titulo}</span>
-                    <span className="text-xs text-neutral-400">
-                      {porExtenso(o.data)} · {o.cidade}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <Link href="/eventos#bilheteira" className={`${BOTAO} mt-8 bg-[#fcd116] text-black`}>
-          Ver a bilheteira
-          <Seta />
-        </Link>
       </article>
     </main>
     </>

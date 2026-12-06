@@ -1,10 +1,11 @@
 "use client";
 
-// Os dois cartões da imagem de referência: o de contactos, escuro, por cima do formulário. Medidas e cores da imagem.
+// Os dois cartões da imagem de referência: o de contactos por cima do formulário. Medidas da imagem; cores do site (as do banner e o preto).
 import { ReactNode, useActionState } from "react";
+import { BOTAO, Seta } from "../Moldura";
 import { enviarMensagem, type Estado } from "./accoes";
 
-const CAMPO = "mt-2 block w-full rounded-lg border border-white/20 bg-white/20 px-3 text-base font-normal text-white placeholder:text-sm placeholder:font-bold placeholder:text-white/70";
+const CAMPO = "mt-2 block w-full rounded border border-white/20 bg-[#181818] px-3 text-base font-normal text-white placeholder:text-base placeholder:font-bold placeholder:text-neutral-400";
 
 const TRACO = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -53,7 +54,7 @@ export default function Cartoes() {
 
   return (
     <div className="mx-auto grid w-full max-w-miolo md:grid-cols-[21.25rem_1fr]">
-      <div className="rounded-lg bg-[#473842] p-6 md:z-[1] md:col-start-1 md:row-start-1 md:my-10 md:flex md:flex-col md:justify-center md:px-7 md:py-8">
+      <div className="rounded-lg bg-linear-to-br from-[#8a6a4a] to-[#3a5a52] p-6 md:z-[1] md:col-start-1 md:row-start-1 md:my-10 md:flex md:flex-col md:justify-center md:px-7 md:py-8">
         <h2 className="text-[32px] uppercase leading-tight">Contactos</h2>
         <ul className="mt-9 space-y-9 text-base">
           <Linha
@@ -114,11 +115,11 @@ export default function Cartoes() {
         </ul>
       </div>
 
-      <div className="mt-4 rounded-lg bg-[#5f525a] p-6 md:col-span-2 md:col-start-1 md:row-start-1 md:mt-0 md:ml-[65px] md:py-14 md:pl-[19.6875rem] md:pr-12">
+      <div className="mt-[22px] rounded-lg border border-white/15 bg-linear-to-br from-black via-[#11100e] to-[#0c1a16] p-6 md:col-span-2 md:col-start-1 md:row-start-1 md:mt-0 md:ml-[65px] md:py-14 md:pl-[19.6875rem] md:pr-12">
         <h2 className="text-[40px] uppercase leading-tight">Fale connosco</h2>
         <p className="mt-2 text-base font-bold">Escreva-nos quando quiser. Respondemos assim que possível.</p>
         {estado.enviada ? (
-          <p role="status" className="mt-8 rounded-lg bg-[#473842] p-4 text-base font-bold">
+          <p role="status" className="mt-8 rounded-lg bg-[#181818] p-4 text-base font-bold">
             Obrigado, {v?.nome}. A sua mensagem ficou registada.
           </p>
         ) : (
@@ -140,8 +141,9 @@ export default function Cartoes() {
                 {estado.erro}
               </p>
             )}
-            <button type="submit" disabled={aEnviar} className="mt-6 block h-8 min-w-[92px] cursor-pointer rounded-lg border border-white/40 bg-[#473842] px-4 text-[13px] font-bold uppercase hover:border-white disabled:opacity-60">
-              {aEnviar ? "A enviar…" : "Enviar"}
+            <button type="submit" disabled={aEnviar} className={`${BOTAO} mt-6 cursor-pointer bg-[#fcd116] text-black text-[15px]! disabled:opacity-60`}>
+              {aEnviar ? "A enviar…" : "Enviar mensagem"}
+              <Seta />
             </button>
           </form>
         )}

@@ -19,7 +19,7 @@ export default function MenuMovel({ children }: { children: ReactNode }) {
           <path d={aberto ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
         </svg>
       </button>
-      <nav id="menu-movel" aria-label="Principal" hidden={!aberto} onClick={(e) => (e.target as Element).closest("a") && setAberto(false)} className="absolute inset-x-0 top-full max-h-[calc(100svh-81px)] overflow-y-auto border-y border-white/10 bg-black px-6 py-2 text-[length:calc(var(--text-base)-1px)]">
+      <nav id="menu-movel" aria-label="Principal" hidden={!aberto} onClick={(e) => (e.target as Element).closest("a") && setAberto(false)} className="absolute inset-x-0 top-full max-h-[calc(100svh-81px)] overflow-y-auto border-y border-white/10 bg-black py-2 text-[length:calc(var(--text-base)+1px)] [&>*:nth-child(odd)]:bg-white/5">
         {children}
       </nav>
     </div>

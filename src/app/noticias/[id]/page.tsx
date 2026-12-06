@@ -23,8 +23,8 @@ export default function PaginaDaNoticia({ params }: PageProps<"/noticias/[id]">)
   return (
     <>
       <Cabecalho base="/" />
-      <CabecalhoDePerfil titulo="Notícias moçambicanas" subtitulo="Ler notícias de música" Titulo="p" />
-      <Suspense fallback={<main className="min-h-screen" />}>
+      <CabecalhoDePerfil titulo="Notícias moçambicanas" subtitulo="Ler notícias de música" Titulo="p" voltar={{ href: "/noticias", texto: "Voltar às notícias" }} />
+      <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
       <Rodape />
@@ -37,13 +37,14 @@ async function Conteudo({ params }: Pick<PageProps<"/noticias/[id]">, "params">)
   if (!n) notFound();
 
   return (
-    <main className="min-h-[60vh] px-6 py-16">
+    <>
+    <main className="min-h-[60vh] bg-[#181818] px-6 pb-16 pt-[22px]">
       <article className="mx-auto max-w-miolo">
         <time dateTime={n.data} className="text-nota font-bold text-[#fcd116]">
           {dia(n)} {mesEAno(n)}
         </time>
         <h1 className="mt-2 text-3xl font-extrabold lg:text-5xl">{n.titulo}</h1>
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-2">
+        <div className="mt-10 grid items-start gap-[22px] lg:grid-cols-2">
           <figure>
             <Image src={imagemDaNoticia(n)} alt="" width={1280} height={720} unoptimized className="aspect-video w-full rounded-lg border border-white/20 object-cover" />
             <figcaption className="mt-2 text-xs text-neutral-400">{n.legenda}{n.imagem.startsWith("/") ? "" : ", no YouTube"}</figcaption>
@@ -74,5 +75,6 @@ async function Conteudo({ params }: Pick<PageProps<"/noticias/[id]">, "params">)
         </div>
       </article>
     </main>
+    </>
   );
 }

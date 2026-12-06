@@ -77,7 +77,7 @@ function PainelDoMenu({ titulo, descricao, categorias, lista, videos }: Mega) {
           <p className={cabecalho}>Categorias</p>
           <ul className="mt-2 text-nota">
             {categorias.map((l) => (
-              <li key={l.href} className="odd:bg-white/5">
+              <li key={l.href}>
                 <a href={l.href} className="block truncate px-2 py-1.5 hover:text-[#fcd116]">
                   {l.texto}
                 </a>
@@ -127,8 +127,8 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
           )}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/inscricao" className={`${BOTAO} text-[15px]! ${base ? "bg-white text-black" : "text-white group-data-[rolou]/topo:bg-white group-data-[rolou]/topo:text-black"} ${fundoAderir}`}>
-            Quero aderir
+          <Link href="/entrar" className={`${BOTAO} text-[15px]! ${base ? "bg-white text-black" : "bg-white text-black md:bg-transparent md:text-white md:group-data-[rolou]/topo:bg-white md:group-data-[rolou]/topo:text-black"} ${fundoAderir}`}>
+            Fazer login
             <Seta />
           </Link>
           <MenuMovel>
@@ -136,20 +136,20 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
               item.mega ? (
                 // Fechado: quem usa o menu abre o que quer ver.
                 <details key={item.href} className="group/sub">
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-2 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-3 [&::-webkit-details-marker]:hidden">
                     {item.texto}
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/sub:rotate-180">
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </summary>
                   {item.mega.categorias.map((c) => (
-                    <a key={c.href} href={c.href} className="block py-2 pl-5 text-neutral-300 hover:text-[#fcd116]">
+                    <a key={c.href} href={c.href} className="block py-2.5 pl-11 pr-6 text-neutral-300 hover:text-[#fcd116]">
                       {c.texto}
                     </a>
                   ))}
                 </details>
               ) : (
-                <Link key={item.href} href={item.href} className="block py-2 hover:text-[#fcd116]">
+                <Link key={item.href} href={item.href} className="block px-6 py-3 hover:text-[#fcd116]">
                   {item.texto}
                 </Link>
               ),
@@ -184,10 +184,12 @@ export function EmPreparacao({ titulo, subtitulo }: { titulo: string; subtitulo:
     <>
       <Cabecalho base="/" />
       <CabecalhoDePerfil titulo={titulo} subtitulo={subtitulo} />
-      <main className="mx-auto min-h-[60vh] w-full max-w-7xl px-6 py-16">
-        <Antetitulo>Em preparação</Antetitulo>
-        <p className="mt-4 text-neutral-300">Esta página ainda está a ser preparada.</p>
-      </main>
+      <div className="bg-[#181818]">
+        <main className="mx-auto min-h-[60vh] w-full max-w-7xl px-6 pb-16 pt-[22px]">
+          <Antetitulo>Em preparação</Antetitulo>
+          <p className="mt-4 text-neutral-300">Esta página ainda está a ser preparada.</p>
+        </main>
+      </div>
       <Rodape />
     </>
   );

@@ -30,7 +30,7 @@ export default function PaginaDasNoticias() {
             ),
           }))}
         />
-        <div className="px-6 py-16">
+        <div className="bg-[#181818] px-6 pb-16 pt-[22px]">
           <div className="mx-auto max-w-miolo">
             <Noticias />
           </div>

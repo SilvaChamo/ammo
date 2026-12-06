@@ -6,7 +6,7 @@ import { BOTAO, Seta } from "../Moldura";
 import { enviarInscricao, type Estado } from "./accoes";
 import { AREAS, PROVINCIAS } from "./opcoes";
 
-const CAMPO = "mt-1 block h-10 w-full rounded-lg border border-white/20 bg-black px-3 text-[13px] placeholder:text-neutral-400";
+const CAMPO = "mt-1 block h-10 w-full rounded border border-white/20 bg-black px-3 text-[13px] placeholder:text-neutral-400";
 
 export default function Formulario() {
   const [estado, enviar, aEnviar] = useActionState<Estado, FormData>(enviarInscricao, {});
@@ -25,7 +25,7 @@ export default function Formulario() {
     );
 
   return (
-        <form action={enviar} className="mt-8 grid gap-6 text-nota font-bold sm:grid-cols-2">
+        <form action={enviar} className="mt-8 grid gap-6 rounded-lg border border-white/20 p-6 text-nota font-bold sm:grid-cols-2">
           <label>
             Nome completo
             <input name="nome" defaultValue={v?.nome} required autoComplete="name" placeholder="O seu nome" className={CAMPO} />
@@ -44,7 +44,7 @@ export default function Formulario() {
           </label>
           <label>
             Província
-            <select key={v?.provincia} name="provincia" required defaultValue={v?.provincia ?? ""} className={CAMPO}>
+            <select key={v?.provincia} name="provincia" required defaultValue={v?.provincia ?? ""} className={`${CAMPO} seletor`}>
               <option value="" disabled>
                 Escolha a província
               </option>
@@ -55,7 +55,7 @@ export default function Formulario() {
           </label>
           <label>
             Área
-            <select key={v?.area} name="area" required defaultValue={v?.area ?? ""} className={CAMPO}>
+            <select key={v?.area} name="area" required defaultValue={v?.area ?? ""} className={`${CAMPO} seletor`}>
               <option value="" disabled>
                 Escolha a área
               </option>

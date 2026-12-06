@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Aparecer from "./Aparecer";
 import Apoio from "./Apoio";
@@ -117,13 +118,13 @@ export default function Home() {
           No computador cada bloco fixa-se um pouco abaixo da barra (81px + 32px) e o seguinte sobe por cima, como no site
           da VisualDesign. As margens fazem os fundos coincidir, para no fim subirem todos juntos; entre blocos ficam 48px.
         */}
-        <div id="funcionalidades" className="flex scroll-mt-28 flex-col pt-12">
+        <div id="funcionalidades" className="flex scroll-mt-28 flex-col lg:pt-12">
           {FUNCIONALIDADES.map((f, i) => (
             <section
               key={f.id}
               id={f.id}
-              style={{ top: 113 + i * 16, zIndex: i + 1, marginTop: i * 16, marginBottom: (FUNCIONALIDADES.length - 1 - i) * 16 }}
-              className="bloco relative flex scroll-mt-28 flex-col justify-center overflow-hidden border-t border-white/20 bg-[#181818] py-12 shadow-[0_-12px_30px_rgba(0,0,0,0.7)] lg:[@media(min-height:700px)]:sticky lg:[@media(min-height:700px)]:h-[72svh]"
+              style={{ "--topo": `${113 + i * 16}px`, zIndex: i + 1, marginTop: i * 16, marginBottom: (FUNCIONALIDADES.length - 1 - i) * 16 } as CSSProperties}
+              className="bloco relative flex scroll-mt-28 flex-col justify-center overflow-hidden border-t border-white/20 bg-[#181818] py-12 shadow-[0_-12px_30px_rgba(0,0,0,0.7)] lg:[@media(min-height:700px)]:sticky lg:[@media(min-height:700px)]:top-(--topo) lg:[@media(min-height:700px)]:h-[72svh]"
             >
               <Pulsar cor={f.cor} />
               <div className="w-full">

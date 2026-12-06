@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAncora } from "./ancora";
+import BarraDeSeparadores, { CAMPO_DA_BARRA } from "./BarraDeSeparadores";
 import CabecalhoDePerfil from "./CabecalhoDePerfil";
 import { CATEGORIAS, MUSICAS, slug, TODOS_OS_VIDEOS } from "./catalogo";
 import { SO_AUDIO } from "./so-audio";
@@ -74,46 +75,32 @@ export default function Videos() {
   return (
     <>
       <CabecalhoDePerfil titulo="Vídeos moçambicanos" subtitulo="Assistir vídeos online" fundo={<FundoDeVideo />} />
-      {/* Barra fina por baixo do cabeçalho. Fica presa por baixo do menu (81px), com um traço de 1px da cor do cabeçalho entre os dois.
-          A linha cinzenta é uma sombra por dentro, para o amarelo da opção ficar por cima dela. */}
-      <div className="sticky top-[81px] z-[9] bg-linear-to-r from-[#8a6a4a] to-[#3a5a52] pt-px">
-        <div className="bg-[#181818] px-6 shadow-[inset_0_-1px_0_rgb(255_255_255/0.15)]">
-          <div className="mx-auto flex max-w-miolo flex-wrap items-center gap-x-4">
-            <div role="group" aria-label="Categorias" className="order-last flex max-w-full overflow-x-auto py-1 lg:order-none">
-              {TABS.map((nome) => (
-                <button
-                  key={nome}
-                  type="button"
-                  aria-pressed={nome === tab}
-                  onClick={() => {
-                    setTab(nome);
-                    if (ancora) history.replaceState(null, "", location.pathname);
-                    setMostrar(POR_VEZ);
-                  }}
-                  className="relative h-8 shrink-0 cursor-pointer px-4 text-[13px] font-bold text-neutral-300 after:absolute after:inset-x-4 after:-bottom-1 after:h-0.5 hover:text-white aria-pressed:text-white aria-pressed:after:bg-[#fcd116]"
-                >
-                  {nome}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              value={busca}
-              onChange={(e) => {
-                setBusca(e.target.value);
-                setMostrar(POR_VEZ);
-              }}
-              placeholder="Procurar por artista ou música"
-              aria-label="Procurar por artista ou música"
-              className="mt-1 h-8 w-full rounded-full border border-white/20 bg-black px-4 text-[13px] placeholder:text-neutral-400 lg:mt-0 lg:ml-auto lg:w-md xl:w-lg"
-            />
-          </div>
-        </div>
-      </div>
+      <BarraDeSeparadores
+        nome="Categorias"
+        separadores={TABS}
+        activo={tab}
+        escolher={(nome) => {
+          setTab(nome);
+          if (ancora) history.replaceState(null, "", location.pathname);
+          setMostrar(POR_VEZ);
+        }}
+      >
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => {
+            setBusca(e.target.value);
+            setMostrar(POR_VEZ);
+          }}
+          placeholder="Procurar por artista ou música"
+          aria-label="Procurar por artista ou música"
+          className={`${CAMPO_DA_BARRA} mb-1 w-full lg:mb-0 lg:ml-auto lg:w-md xl:w-lg`}
+        />
+      </BarraDeSeparadores>
 
-      <div className="px-6 pb-20">
+      <div className="bg-[#181818] px-6 pb-20">
         <div className="mx-auto max-w-miolo">
-          <div role="region" aria-label="Lista de vídeos" className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div role="region" aria-label="Lista de vídeos" className="mt-[22px] grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
             {lista.slice(0, mostrar).map((v) => (
               <Video key={v.id} {...v} />
             ))}

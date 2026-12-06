@@ -8,11 +8,11 @@ import BarraDeSeparadores, { CAMPO_DA_BARRA, simples } from "../BarraDeSeparador
 import { BOTAO_MEDIO } from "../Janelas";
 import { Evento, SECCOES } from "./dados";
 import Bilhete from "./Bilhete";
-import { desde, diaDe, mesEAnoDe, quando } from "./formatos";
+import { anoDe, desde, diaDe, entrada, mesCurtoDe, mesEAnoDe, quando } from "./formatos";
 import { passou, useHoje } from "./hoje";
 import { useMeusBilhetes } from "./meus-bilhetes";
 
-const SEPARADORES = ["Todos", ...SECCOES, "Bilheteira", "Meus bilhetes"] as const;
+const SEPARADORES = ["Todos", "Bilheteira", "Meus bilhetes"] as const;
 const slug = (s: string) => simples(s).replace(/\s+/g, "-");
 type Separador = (typeof SEPARADORES)[number];
 
@@ -26,12 +26,14 @@ function Selo({ e }: { e: Evento }) {
 function Cartao({ e }: { e: Evento }) {
   return (
     <li>
-      <Link href={`/eventos/${e.id}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-white/15 bg-[#181818] hover:border-white/50">
+      <Link href={`/eventos/${e.id}`} className="group @container flex h-full flex-col overflow-hidden rounded-lg border border-white/15 bg-black hover:border-white/50">
         <span className="relative block">
           <Image src={e.imagem} alt="" width={640} height={360} unoptimized className="aspect-video w-full object-cover" />
-          <span className="titulo absolute left-3 top-3 bg-black/85 px-3 py-1 text-center leading-tight">
-            <span className="block text-2xl text-[#fcd116]">{diaDe(e.data)}</span>
-            <span className="block text-xs">{mesEAnoDe(e.data)}</span>
+          <span className="titulo absolute left-[3cqi] top-[3cqi] bg-black/85 px-[4cqi] py-[2cqi] text-center leading-tight">
+            <span className="block text-[clamp(1.5rem,9cqi,2.25rem)] font-black text-[#fcd116] [-webkit-text-stroke:0.04em_currentColor]">{diaDe(e.data)}</span>
+            <span className="block text-[clamp(0.75rem,4cqi,1rem)]">
+              <span className="font-black uppercase [-webkit-text-stroke:0.04em_currentColor]">{mesCurtoDe(e.data)}</span> <span className="font-normal text-neutral-300">{anoDe(e.data)}</span>
+            </span>
           </span>
         </span>
         <span className="flex flex-1 flex-col p-4">
@@ -43,10 +45,14 @@ function Cartao({ e }: { e: Evento }) {
           <span className="mt-2 block flex-1 text-xs text-neutral-300">
             {e.local}, {e.cidade}
           </span>
-          <span className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-nota font-bold">{desde(e)}</span>
-            <span className={`${BOTAO_MEDIO} ${AMARELO}`}>{botaoDe(e)}</span>
+        </span>
+        {/* Rodapé: preço e botão, separados do resto por uma linha e com um fundo ligeiramente diferente. */}
+        <span className="flex items-center justify-between gap-3 border-t border-white/15 bg-white/5 px-4 py-3">
+          <span className="flex items-baseline gap-2">
+            <span className="text-nota text-neutral-300">Entrada</span>
+            <span className="text-xl font-black">{entrada(e)}</span>
           </span>
+          <span className={`${BOTAO_MEDIO} ${AMARELO}`}>{botaoDe(e)}</span>
         </span>
       </Link>
     </li>
@@ -58,16 +64,15 @@ function Bilheteira({ eventos }: { eventos: Evento[] }) {
   const meses = [...new Set(eventos.map((e) => mesEAnoDe(e.data)))];
   return (
     <>
-      <p className="text-nota text-neutral-300">Os próximos eventos por data. Escolha um para ver os preços e tratar dos bilhetes.</p>
       {meses.map((mes) => (
-        <section key={mes} className="mt-10">
+        <section key={mes} className="mt-10 first:mt-0">
           <h2 className="text-2xl">{mes}</h2>
           <ul className="mt-4 border-b border-white/15">
             {eventos
               .filter((e) => mesEAnoDe(e.data) === mes)
               .map((e) => (
                 <li key={e.id} className="border-t border-white/15 odd:bg-white/10">
-                  <Link href={`/eventos/${e.id}`} className="group grid items-center gap-x-8 gap-y-3 p-4 -outline-offset-2 hover:bg-white/10 md:grid-cols-[7rem_1fr_10rem_10rem]">
+                  <Link href={e.precos.length > 0 ? `/eventos/${e.id}/checkout` : `/eventos/${e.id}`} className="group grid items-center gap-x-8 gap-y-3 p-4 -outline-offset-2 hover:bg-white/10 md:grid-cols-[7rem_1fr_10rem_10rem]">
                     <span className="titulo text-5xl leading-none text-[#fcd116]">{diaDe(e.data)}</span>
                     <span>
                       <span className="flex items-center gap-2 text-xs font-bold text-neutral-400">
@@ -95,6 +100,7 @@ export default function Agenda({ eventos }: { eventos: Evento[] }) {
   const [tab, setTab] = useState<Separador>("Todos");
   const [busca, setBusca] = useState("");
   const [provincia, setProvincia] = useState("");
+  const [tipo, setTipo] = useState("");
   const hoje = useHoje();
   const meus = useMeusBilhetes();
 
@@ -104,13 +110,18 @@ export default function Agenda({ eventos }: { eventos: Evento[] }) {
   if (ancora !== vista) {
     setVista(ancora);
     const pedido = SEPARADORES.find((s) => slug(s) === ancora);
+    const seccao = SECCOES.find((s) => slug(s) === ancora);
     if (pedido) setTab(pedido);
+    else if (seccao) {
+      setTipo(seccao);
+      setTab("Todos");
+    }
   }
 
   const lista = eventos.filter(
     (e) =>
       !passou(e, hoje) &&
-      (tab === "Todos" || tab === "Bilheteira" || tab === "Meus bilhetes" || e.seccao === tab) &&
+      (!tipo || e.seccao === tipo) &&
       (!provincia || e.provincia === provincia) &&
       simples(`${e.titulo} ${e.local} ${e.cidade} ${e.artistas.join(" ")}`).includes(simples(busca.trim())),
   );
@@ -126,9 +137,15 @@ export default function Agenda({ eventos }: { eventos: Evento[] }) {
           if (ancora) history.replaceState(null, "", location.pathname);
         }}
       >
-        <div className="flex w-full gap-2 pb-1 lg:ml-auto lg:w-auto lg:pb-0">
-          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar evento ou local" aria-label="Procurar evento ou local" className={`${CAMPO_DA_BARRA} min-w-0 flex-1 lg:w-60 lg:flex-none`} />
-          <select value={provincia} onChange={(e) => setProvincia(e.target.value)} aria-label="Província" className={`${CAMPO_DA_BARRA} min-w-0`}>
+        <div className="mb-1 flex w-full flex-wrap gap-2 lg:mb-0 lg:ml-auto lg:w-auto lg:flex-nowrap">
+          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar evento ou local" aria-label="Procurar evento ou local" className={`${CAMPO_DA_BARRA} w-full min-w-0 lg:w-72`} />
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)} aria-label="Tipo de evento" className={`${CAMPO_DA_BARRA} seletor min-w-0 flex-1 lg:flex-none`}>
+            <option value="">Todos os tipos</option>
+            {SECCOES.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+          <select value={provincia} onChange={(e) => setProvincia(e.target.value)} aria-label="Província" className={`${CAMPO_DA_BARRA} seletor min-w-0 flex-1 lg:flex-none`}>
             <option value="">Todas as províncias</option>
             {[...new Set(eventos.map((e) => e.provincia))].sort().map((p) => (
               <option key={p}>{p}</option>
@@ -136,13 +153,13 @@ export default function Agenda({ eventos }: { eventos: Evento[] }) {
           </select>
         </div>
       </BarraDeSeparadores>
-      <div className="min-h-[40vh] px-6 pb-20 pt-8">
+      <div className="min-h-[40vh] bg-[#181818] px-6 pb-20 pt-[22px]">
         <div className="mx-auto max-w-miolo">
           {tab === "Meus bilhetes" ? (
             meus.length > 0 ? (
               <>
-                <p className="mb-6 text-nota text-neutral-300">Os bilhetes que comprou nesta demonstração. Ficam guardados só neste navegador e não são válidos.</p>
-                <ul className="grid gap-4 md:grid-cols-2">
+                <p className="mb-6 text-nota text-neutral-300">Os bilhetes que comprou, guardados neste navegador.</p>
+                <ul className="grid gap-[22px] md:grid-cols-2">
                   {meus.map((b) => (
                     <Bilhete key={b.codigo} b={b} />
                   ))}
@@ -154,7 +171,7 @@ export default function Agenda({ eventos }: { eventos: Evento[] }) {
           ) : tab === "Bilheteira" ? (
             <Bilheteira eventos={lista} />
           ) : (
-            <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
               {lista.map((e) => (
                 <Cartao key={e.id} e={e} />
               ))}

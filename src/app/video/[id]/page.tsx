@@ -55,7 +55,7 @@ export default function PaginaDoVideo({ params }: PageProps<"/video/[id]">) {
   return (
     <>
       <Cabecalho base="/" />
-      <Suspense fallback={<main className="min-h-screen" />}>
+      <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
       <Rodape />
@@ -71,6 +71,7 @@ async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
   const { doArtista, aleatorios } = relacionados(video.id, video.artista);
 
   return (
+    <div className="bg-[#181818]">
     <main className="group/palco mx-auto grid w-full max-w-7xl items-start gap-x-2 px-6 pb-8 lg:grid-cols-[minmax(0,1fr)_calc((100%-6rem)/4)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:group-has-[[name=largo]:checked]/palco:col-span-2">
         <Leitor key={video.id} id={video.id} nome={`${video.artista} – ${video.titulo}`} seguintes={[...doArtista, ...aleatorios].map((v) => v.id)} />
@@ -86,5 +87,6 @@ async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
         <ALista videos={aleatorios} className={doArtista.length > 0 ? "mt-3" : ""} />
       </aside>
     </main>
+    </div>
   );
 }

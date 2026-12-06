@@ -11,7 +11,7 @@ export default function Contactos() {
       <Cabecalho base="/" />
       <main>
         <CabecalhoDePerfil titulo="Contactos" subtitulo="Falar com a associação" />
-        <div className="px-6 py-16">
+        <div className="bg-[#181818] px-6 pb-16 pt-[22px]">
           <Cartoes />
         </div>
       </main>

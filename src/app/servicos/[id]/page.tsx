@@ -22,7 +22,7 @@ export default function PaginaDoServico({ params }: PageProps<"/servicos/[id]">)
   return (
     <>
       <Cabecalho base="/" />
-      <Suspense fallback={<main className="min-h-screen" />}>
+      <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
       <Rodape />
@@ -36,8 +36,8 @@ async function Conteudo({ params }: Pick<PageProps<"/servicos/[id]">, "params">)
 
   return (
     <main>
-      <CabecalhoDePerfil titulo={f.atalho} subtitulo="Serviço da AMMO" />
-      <div className="px-6 py-16">
+      <CabecalhoDePerfil titulo={f.atalho} subtitulo="Serviço da AMMO" voltar={{ href: "/", texto: "Voltar ao início" }} />
+      <div className="bg-[#181818] px-6 pb-16 pt-[22px]">
         <Funcionalidade f={f}>
         <Antetitulo className="mt-8">Em preparação</Antetitulo>
         <p className="mt-2 text-neutral-300">Adira a este serviço: preencha o formulário de inscrição.</p>

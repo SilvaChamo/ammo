@@ -17,10 +17,10 @@ export default function ListaDeBandas({ bandas }: { bandas: Banda[] }) {
       <BarraDeSeparadores nome="Tipos de bandas" separadores={SEPARADORES} activo={tab} escolher={setTab}>
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Procurar por banda ou cidade" aria-label="Procurar por banda ou cidade" className={`${CAMPO_DA_BARRA} mt-1 w-full lg:mt-0 lg:ml-auto lg:w-72`} />
       </BarraDeSeparadores>
-      <div className="px-6 pb-20 pt-8">
-        <ul className="mx-auto grid max-w-miolo gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="bg-[#181818] px-6 pb-20 pt-[22px]">
+        <ul className="mx-auto grid max-w-miolo gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((b) => (
-            <li key={b.nome} className="flex flex-col overflow-hidden rounded-lg border border-white/15 bg-[#181818]">
+            <li key={b.nome} className="flex flex-col overflow-hidden rounded-lg border border-white/15 bg-black">
               <Image src={`https://i.ytimg.com/vi/${b.imagem}.jpg`} alt="" width={480} height={270} unoptimized className="aspect-video w-full object-cover" />
               <div className="flex flex-1 flex-col p-4">
                 <h2 className="text-lg">{b.nome}</h2>

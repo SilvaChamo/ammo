@@ -33,7 +33,7 @@ export default function Apoio() {
           <p className="mt-4 max-w-xl text-nota text-neutral-300">
             Há muitas maneiras de ganhar como artista. A AMMO apoia o músico para além da reprodução e do download.
           </p>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-[22px] sm:grid-cols-2">
             {SERVICOS_APOIO.map((s) => (
               <li key={s.titulo}>
                 <h3 className="text-xl font-bold">{s.titulo}</h3>

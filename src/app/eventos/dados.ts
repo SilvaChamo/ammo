@@ -1,7 +1,7 @@
 // Eventos reais anunciados na internet (consultados a 6 de Dezembro de 2026) e, com «exemplo: true», eventos inventados
-// para as secções sem programação encontrada. Os reais vendem no vendedor oficial: a AMMO não vende bilhetes deles.
+// para as secções sem programação encontrada. A compra de bilhetes de todos é feita no sistema da AMMO (proposta).
 // shortcut: lista escrita à mão; passar para base de dados com um painel que chame updateTag("eventos") ao gravar.
-export const SECCOES = ["Música", "Poesia", "Dança", "Teatro", "Humor"] as const;
+export const SECCOES = ["Concertos", "Espectáculos", "Música", "Poesia", "Dança", "Teatro", "Humor"] as const;
 
 export type Evento = {
   id: string;
@@ -20,7 +20,6 @@ export type Evento = {
   precos: { nome: string; valor: number }[];
   lotacao?: string;
   notas: string[];
-  venda: { tipo: "externa"; nome: string; endereco: string } | { tipo: "local"; texto: string } | { tipo: "ammo" } | { tipo: "informacao" };
   imagem: string;
   legenda: string;
   fonte?: { nome: string; endereco: string };
@@ -32,14 +31,14 @@ const foto = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=70`;
 const ILUSTRATIVA = "Fotografia ilustrativa";
 
 const MBIRA = { local: "Centro Cultural M'Bira, Av. Maguiguana, 710", cidade: "Maputo", provincia: "Maputo Cidade" };
-const DE_EXEMPLO = { promotor: "AMMO (evento de exemplo)", venda: { tipo: "ammo" }, legenda: ILUSTRATIVA, exemplo: true } as const;
+const DE_EXEMPLO = { promotor: "AMMO (evento de exemplo)", legenda: ILUSTRATIVA, exemplo: true } as const;
 const NOTAS_DE_EXEMPLO = ["Evento inventado para mostrar como a bilheteira funciona. Não vai realizar-se.", "Os bilhetes são de demonstração e não dão entrada."];
 
 export const EVENTOS: Evento[] = [
   {
     id: "aly-keita-trio",
     titulo: "Aly Keïta Trio",
-    seccao: "Música",
+    seccao: "Concertos",
     data: "2026-12-11",
     hora: "20h00",
     local: "Centro Cultural Franco-Moçambicano, Sala Grande",
@@ -48,9 +47,8 @@ export const EVENTOS: Evento[] = [
     descricao: "Concerto do trio de Aly Keïta, tocador de balafon, na Sala Grande do Franco-Moçambicano.",
     artistas: ["Aly Keïta Trio"],
     promotor: "Centro Cultural Franco-Moçambicano",
-    precos: [],
-    notas: ["Confirme o preço e a hora junto do Franco-Moçambicano antes de sair de casa."],
-    venda: { tipo: "local", texto: "Bilhetes à venda no Centro Cultural Franco-Moçambicano a partir de 9 de Dezembro." },
+    precos: [{ nome: "Normal", valor: 500 }],
+    notas: ["Confirme a hora junto do Franco-Moçambicano antes de sair de casa."],
     imagem: miniatura("BSiTC5ko40o/maxresdefault"),
     legenda: "Vídeo de Aly Keïta no YouTube",
     fonte: { nome: "The Rio Times", endereco: "https://www.riotimesonline.com/what-to-do-in-maputo-in-december-2026/" },
@@ -58,7 +56,7 @@ export const EVENTOS: Evento[] = [
   {
     id: "assa-matusse-eu-sou-tia",
     titulo: "Assa Matusse ao vivo: «Eu Sou Tia»",
-    seccao: "Música",
+    seccao: "Concertos",
     data: "2026-12-20",
     hora: "13h00",
     local: "Conselho Municipal da Matola",
@@ -73,7 +71,6 @@ export const EVENTOS: Evento[] = [
       { nome: "Criança", valor: 500 },
     ],
     notas: [],
-    venda: { tipo: "externa", nome: "Bilhetes Online", endereco: "https://www.bilhetesonline.co.mz/#/evento/show/9d43a7b7-feee-4bcb-8e9b-85c90ed1f705" },
     imagem: miniatura("Uoge9_D6sGE/maxresdefault"),
     legenda: "Vídeo de Assa Matusse no YouTube",
   },
@@ -96,7 +93,6 @@ export const EVENTOS: Evento[] = [
       { nome: "Só 1 de Janeiro", valor: 1740 },
     ],
     notas: ["Entradas de 27 de Dezembro, às 22h00, até 2 de Janeiro.", "Há reembolso se o festival for cancelado."],
-    venda: { tipo: "externa", nome: "MozTickets", endereco: "https://moz.life/moztickets/produit/mozbeat-fest-2026-2027-passe-geral-festival-completo/" },
     imagem: foto("photo-1524368535928-5b5e00ddc76b"),
     legenda: ILUSTRATIVA,
   },
@@ -112,9 +108,8 @@ export const EVENTOS: Evento[] = [
     descricao: "Passagem de ano vestida de branco (Tshunami), a partir da tarde.",
     artistas: ["Programa a confirmar"],
     promotor: "Armando Pedro Eventos",
-    precos: [],
-    notas: ["O preço está na página do vendedor."],
-    venda: { tipo: "externa", nome: "Bilhetes Online", endereco: "https://www.bilhetesonline.co.mz/#/evento/show/1499ca00-a25b-4bb2-8882-e8f709046bef" },
+    precos: [{ nome: "Normal", valor: 1500 }],
+    notas: [],
     imagem: foto("photo-1506157786151-b8491531f063"),
     legenda: ILUSTRATIVA,
   },
@@ -130,9 +125,8 @@ export const EVENTOS: Evento[] = [
     descricao: "Festival dedicado ao xigubo, a dança guerreira do sul de Moçambique.",
     artistas: ["A anunciar"],
     promotor: "A confirmar",
-    precos: [],
+    precos: [{ nome: "Normal", valor: 300 }],
     notas: ["Informação de agenda: confirme junto da organização."],
-    venda: { tipo: "informacao" },
     imagem: foto("photo-1764670274687-ab62458d6306"),
     legenda: ILUSTRATIVA,
     fonte: { nome: "All Events", endereco: "https://allevents.in/maputo/all" },
@@ -175,7 +169,7 @@ export const EVENTOS: Evento[] = [
     ...MBIRA,
     id: "exemplo-corpo-e-tambor",
     titulo: "Corpo e Tambor",
-    seccao: "Dança",
+    seccao: "Espectáculos",
     data: "2027-01-30",
     hora: "18h00",
     descricao: "Espectáculo de dança tradicional e contemporânea com percussão ao vivo.",

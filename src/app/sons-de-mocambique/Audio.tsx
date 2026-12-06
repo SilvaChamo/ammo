@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAncora } from "../ancora";
+import BarraDeSeparadores from "../BarraDeSeparadores";
 import CabecalhoDePerfil from "../CabecalhoDePerfil";
 import { slug } from "../catalogo";
 import Icone, { NomeDoIcone } from "../Icone";
@@ -356,6 +357,15 @@ export default function SistemaDeAudio() {
     destaque.current?.scrollIntoView({ block: "center" });
   }, [partilhada]);
 
+  // Quem abre uma ligação partilhada ou uma música do menu ouve logo a música: entra a tocar, se o navegador deixar.
+  const jaTocou = useRef("");
+  useEffect(() => {
+    if (!partilhada || jaTocou.current === pedido) return;
+    jaTocou.current = pedido;
+    tocar(partilhada.faixas[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só quando muda a ligação
+  }, [partilhada, pedido]);
+
   const entrada = (e: Entrada) => {
     // Num álbum, a onda e a capa são as da faixa que está a tocar; se nenhuma, as da primeira.
     const f = e.faixas.find((x) => x.id === actual) ?? e.faixas[0];
@@ -364,10 +374,10 @@ export default function SistemaDeAudio() {
     const visiveis = abertos.includes(chave) ? e.faixas : e.faixas.slice(0, 5);
     const reproducoes = e.faixas.reduce((t, x) => t + (guardado.reproducoes[x.id] ?? 0), 0);
     return (
-      <article key={chave} id={chave} className="flex flex-col gap-4 sm:flex-row">
-        <Capa nome={e.album ? e.titulo : e.artista} capa={e.faixas[0].capa} className="aspect-square w-28 shrink-0 self-start rounded sm:w-40" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-3">
+      <article key={chave} id={chave} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2 sm:flex sm:gap-4">
+        <Capa nome={e.album ? e.titulo : e.artista} capa={e.faixas[0].capa} className="row-span-2 aspect-square w-28 shrink-0 self-start rounded sm:w-40" />
+        <div className="contents sm:block sm:min-w-0 sm:flex-1">
+          <div className="flex min-w-0 items-start gap-3">
             <BolaDeTocar aTocar={esta && aTocar} nome={e.titulo} onClick={() => tocar(f.id)} />
             <div className="min-w-0 flex-1">
               <button type="button" onClick={() => escolherArtista(e.artista)} className="block cursor-pointer text-left text-sm font-semibold text-[#999] hover:text-white">
@@ -375,16 +385,16 @@ export default function SistemaDeAudio() {
               </button>
               <h3 className="text-sm">{e.titulo}</h3>
             </div>
-            {(f.genero || e.album) && <span className="shrink-0 rounded-full bg-[#303030] px-3 py-0.5 text-sm">{f.genero ? `# ${f.genero}` : "Álbum"}</span>}
+            {(f.genero || e.album) && <span className="shrink-0 rounded-full bg-[#303030] px-3 py-0.5 text-sm max-sm:hidden">{f.genero ? `# ${f.genero}` : "Álbum"}</span>}
           </div>
 
-          <div className="mt-2">
+          <div className="min-w-0 sm:mt-2">
             <Onda faixa={f} pos={f.id === actual ? pos : null} saltar={(s) => saltar(f.id, s)} />
           </div>
 
           {e.album && (
             <>
-              <ol className="mt-3 text-sm font-semibold">
+              <ol className="col-span-2 text-sm font-semibold sm:mt-3">
                 {visiveis.map((x, n) => (
                   <li key={x.id} className="flex h-12 items-center gap-3">
                     <button type="button" onClick={() => tocar(x.id)} className="flex h-12 min-w-0 flex-1 cursor-pointer items-center gap-4 text-left hover:text-[#f50]">
@@ -407,14 +417,14 @@ export default function SistemaDeAudio() {
                 ))}
               </ol>
               {e.faixas.length > 5 && (
-                <button type="button" onClick={() => setAbertos((a) => (a.includes(chave) ? a.filter((c) => c !== chave) : [...a, chave]))} className="block h-8 cursor-pointer text-sm font-semibold hover:text-neutral-300">
+                <button type="button" onClick={() => setAbertos((a) => (a.includes(chave) ? a.filter((c) => c !== chave) : [...a, chave]))} className="col-span-2 block h-8 text-left cursor-pointer text-sm font-semibold hover:text-neutral-300">
                   {abertos.includes(chave) ? "Ver menos" : `Ver ${e.faixas.length} faixas`}
                 </button>
               )}
             </>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="col-span-2 flex items-center gap-1 sm:mt-3 sm:flex-wrap sm:gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-1.5">
             <Botao cheio icone="gostar" aria-label="Gostar" title="Gostar" activo={guardado.gostos.includes(chave)} onClick={() => alternar("gostos", chave)} />
             <Botao cheio icone="repetir" aria-label="Republicar" title="Republicar" activo={guardado.republicados.includes(chave)} onClick={() => alternar("republicados", chave)} />
             <Botao cheio icone="partilhar" aria-label="Partilhar" title="Partilhar" onClick={() => setPartilha({ titulo: `${e.artista} – ${e.titulo}`, caminho: `/sons-de-mocambique#${chave}` })} />
@@ -431,7 +441,7 @@ export default function SistemaDeAudio() {
               </Botao>
             )}
             {reproducoes > 0 && (
-              <span title="Reproduções neste navegador" className="ml-auto text-xs text-neutral-400">
+              <span title="Reproduções neste navegador" className="shrink-0 pl-1 text-xs text-neutral-400 sm:ml-auto">
                 ▶ {reproducoes}
               </span>
             )}
@@ -498,45 +508,36 @@ export default function SistemaDeAudio() {
         })}
       />
 
-      <div className="px-6">
-        <div className="mx-auto max-w-miolo">
-          {/* Presa por baixo do menu: 81px é a altura do cabeçalho do site. */}
-          <div className="sticky top-[81px] z-[9] flex flex-wrap items-end justify-between gap-3 border-b border-white/15 bg-black">
-            <div role="group" aria-label="Ver" className="flex max-w-full overflow-x-auto">
-              {TABS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={t === tab}
-                  onClick={() => {
-                    setTab(t);
-                    setMostrar(POR_VEZ);
-                    // Sem isto, a mesma ligação do menu já não voltava a escolher o separador.
-                    if (TABS.some((x) => slug(x) === pedido)) history.replaceState(null, "", location.pathname);
-                  }}
-                  className="h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-nota font-bold text-neutral-300 hover:text-white aria-pressed:border-white aria-pressed:text-white"
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 py-2">
-              <Botao icone="aleatorio" onClick={radio}>
-                Rádio
-              </Botao>
-              <button type="button" aria-pressed={guardado.seguidos.includes("perfil")} onClick={() => alternar("seguidos", "perfil")} className={`${BOTAO_MEDIO} border-white bg-white text-black aria-pressed:bg-transparent aria-pressed:text-[#f50]`}>
-                {guardado.seguidos.includes("perfil") ? "A seguir" : "Seguir"}
-              </button>
-              <Botao icone="partilhar" onClick={() => setPartilha({ titulo: "Sons de Moçambique", caminho: "/sons-de-mocambique" })}>
-                Partilhar
-              </Botao>
-              <Link href="/contactos" aria-label="Contactar a associação" title="Contactar a associação" className={`${BOTAO_MEDIO} w-8 px-0!`}>
-                …
-              </Link>
-            </div>
-          </div>
+      <BarraDeSeparadores
+        nome="Ver"
+        separadores={TABS}
+        activo={tab}
+        escolher={(t) => {
+          setTab(t);
+          setMostrar(POR_VEZ);
+          // Sem isto, a mesma ligação do menu já não voltava a escolher o separador.
+          if (TABS.some((x) => slug(x) === pedido)) history.replaceState(null, "", location.pathname);
+        }}
+      >
+        <div className="mb-1 flex flex-wrap gap-2 lg:mb-0 lg:ml-auto">
+          <Botao icone="aleatorio" onClick={radio}>
+            Rádio
+          </Botao>
+          <button type="button" aria-pressed={guardado.seguidos.includes("perfil")} onClick={() => alternar("seguidos", "perfil")} className={`${BOTAO_MEDIO} border-white bg-white text-black aria-pressed:bg-transparent aria-pressed:text-[#f50]`}>
+            {guardado.seguidos.includes("perfil") ? "A seguir" : "Seguir"}
+          </button>
+          <Botao icone="partilhar" onClick={() => setPartilha({ titulo: "Sons de Moçambique", caminho: "/sons-de-mocambique" })}>
+            Partilhar
+          </Botao>
+          <Link href="/contactos" aria-label="Contactar a associação" title="Contactar a associação" className={`${BOTAO_MEDIO} w-8 px-0!`}>
+            <Icone nome="telemovel" className="size-4" />
+          </Link>
+        </div>
+      </BarraDeSeparadores>
 
-          <div className="grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="bg-[#181818] px-6">
+        <div className="mx-auto max-w-miolo">
+          <div className="grid gap-[22px] pb-8 pt-[22px] lg:grid-cols-[minmax(0,1fr)_18rem]">
             <div className="min-w-0">
               {partilhada && (
                 <div ref={destaque} className="mb-10 border-b border-white/15 pb-8">

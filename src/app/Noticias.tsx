@@ -7,16 +7,16 @@ import { dia, imagemDaNoticia, mesEAno, type Noticia, NOTICIAS } from "./dados-n
 export function CartaoDaNoticia({ n }: { n: Noticia }) {
   return (
     <article className="h-full">
-      <Link href={`/noticias/${n.id}`} className="group grid h-full grid-cols-[1fr_auto] content-center items-center gap-x-8 gap-y-4 py-6 pl-4 -outline-offset-2 hover:bg-white/10 md:grid-cols-[11rem_1fr_15rem] md:pl-6">
+      <Link href={`/noticias/${n.id}`} className="group grid h-full grid-cols-[auto_1fr] content-center items-center gap-x-4 gap-y-4 py-6 pl-4 md:gap-x-8 -outline-offset-2 hover:bg-white/10 active:bg-white/10 md:grid-cols-[11rem_1fr_15rem] md:pl-6">
         <time dateTime={n.data} className="titulo md:col-start-1 md:row-start-1">
           <span className="block text-7xl leading-none text-[#fcd116] lg:text-8xl">{dia(n)}</span>
           <span className="mt-2 block text-lg">{mesEAno(n)}</span>
         </time>
-        <div className="col-span-2 pr-4 md:col-span-1 md:col-start-2 md:row-start-1 md:pr-0">
-          <h3 className="text-2xl font-bold group-hover:text-[#fcd116]">{n.titulo}</h3>
+        <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1">
+          <h3 className="text-base font-bold group-hover:text-[#fcd116] group-active:text-[#fcd116] md:text-xl">{n.titulo}</h3>
           <p className="mt-2 max-w-2xl text-nota text-neutral-300">{n.resumo}</p>
         </div>
-        <Image src={imagemDaNoticia(n)} alt="" width={480} height={300} unoptimized className="col-start-2 row-start-1 aspect-[16/10] w-40 rounded-lg border border-white/20 object-cover md:col-start-3 md:w-full" />
+        <Image src={imagemDaNoticia(n)} alt="" width={480} height={300} unoptimized className="col-start-2 row-start-1 aspect-[16/10] w-full rounded-lg border border-white/20 object-cover md:col-start-3" />
       </Link>
     </article>
   );

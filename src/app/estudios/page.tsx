@@ -19,10 +19,10 @@ export default async function Estudios() {
       <Cabecalho base="/" />
       <main>
         <CabecalhoDePerfil titulo="Estúdios de gravação" subtitulo="Encontrar estúdios de gravação" />
-        <div className="px-6 py-16">
-          <ul className="mx-auto max-w-miolo space-y-6">
+        <div className="bg-[#181818] px-6 pb-16 pt-[22px]">
+          <ul className="mx-auto max-w-miolo space-y-[22px]">
             {ESTUDIOS.map((e) => (
-              <li key={e.nome} className="grid overflow-hidden rounded-lg border border-white/15 bg-[#181818] even:bg-black md:grid-cols-[22rem_1fr]">
+              <li key={e.nome} className="grid overflow-hidden rounded-lg border border-white/15 bg-black even:bg-[#181818] md:grid-cols-[22rem_1fr]">
                 <figure className="relative min-h-52">
                   <Image src={`https://images.unsplash.com/${e.foto}?w=800&q=70`} alt="" fill unoptimized className="object-cover" />
                   <figcaption className="absolute bottom-0 left-0 bg-black/70 px-2 py-1 text-xs text-neutral-300">Fotografia ilustrativa</figcaption>
