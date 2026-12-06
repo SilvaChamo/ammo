@@ -36,7 +36,7 @@ function Slide({ nome, slides }: { nome: string; slides: Diapositivo[] }) {
         const lugar = i === n ? 0 : i === (n - 1 + slides.length) % slides.length ? -100 : 100;
         return (
           <div key={s.chave} inert={lugar !== 0} style={{ translate: `${lugar}%` }} className={`absolute inset-0 ${lugar === 100 ? "invisible" : "transition-[translate] duration-500 motion-reduce:transition-none"}`}>
-            <Image src={`https://i.ytimg.com/vi/${s.foto}.jpg`} alt="" fill unoptimized className="object-cover" />
+            <Image src={s.foto.startsWith("/") ? s.foto : `https://i.ytimg.com/vi/${s.foto}.jpg`} alt="" fill unoptimized className="object-cover" />
             <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 bg-linear-to-t from-black via-black/70 to-transparent p-3 pt-10">
               {s.bola}
               <div className="min-w-0 flex-1 leading-tight">

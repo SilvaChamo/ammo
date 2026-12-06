@@ -2,7 +2,26 @@
 // YouTube sobre o artista ou o tema, e não uma fotografia do acontecimento: a legenda diz de onde vem.
 // shortcut: notícias escritas à mão; passar para uma base de dados quando a associação as quiser publicar sozinha.
 // A mais recente primeiro. imagem: «identificador do vídeo/tamanho».
-export const NOTICIAS = [
+export type Noticia = { id: string; data: string; titulo: string; resumo: string; texto: string[]; imagem: string; legenda: string; fonte?: { nome: string; endereco: string } };
+
+export const NOTICIAS: Noticia[] = [
+  {
+    id: "aderir-ao-novo-site-da-ammo",
+    data: "2026-12-06",
+    titulo: "Artistas, adiram à AMMO e vejam o que o novo site faz por si",
+    resumo: "Música, vídeos, bilhetes, apoio dos fãs e seguro de vida num só lugar. Saiba como aderir.",
+    texto: [
+      "A Associação dos Músicos Moçambicanos tem um site novo, pensado para quem vive da música. Em vez de cada artista tratar de tudo sozinho, o site junta num só lugar o que um músico precisa para ser ouvido, visto e pago pelo seu trabalho.",
+      "Na Música e nos Vídeos, os ouvintes encontram as canções e os videoclipes dos associados, organizados por álbuns, singles, duetos e playlists. Quem adere ganha uma página sua, com a música, os vídeos e as ligações às redes sociais, sempre à mão de quem procura o artista.",
+      "Quem gosta de uma música pode descarregá-la pagando um preço simples, com M-Pesa, e-Mola ou mKesh, e esse dinheiro chega a quem a fez. Os fãs também podem apoiar os artistas e as causas que eles defendem, directamente pelo site.",
+      "Nos Eventos, o artista anuncia o concerto ou o festival, define os lugares e os preços e vende os bilhetes pela internet. Cada bilhete leva um código QR único, que se lê à porta e evita bilhetes repetidos. O público vê tudo na bilheteira: as datas, os locais, os artistas convidados e o preço de cada lugar.",
+      "A AMMO pensa também em quem fica sem rendimento quando a música para. Por isso, o site apresenta o seguro de vida para os associados e as suas famílias, e mostra os saldos, as vendas e o estado do seguro num painel que cada artista consulta quando quiser.",
+      "Aderir é simples: escolha «Quero aderir», preencha o formulário com o seu nome, a sua província e a sua área na música, e a equipa da associação entra em contacto. Se é cantor, instrumentista, produtor, compositor ou tem uma banda, há lugar para si.",
+      "A casa dos músicos moçambicanos está aberta, na Avenida Maguiguana, em Maputo, e agora também na internet. Venha ver como fica a sua música no novo site.",
+    ],
+    imagem: "/destaques/proteccao-do-artista.jpg",
+    legenda: "Imagem do site da AMMO",
+  },
   {
     id: "liloca-mr-bow",
     data: "2026-12-02",
@@ -83,9 +102,8 @@ export const NOTICIAS = [
   },
 ];
 
-export type Noticia = (typeof NOTICIAS)[number];
-
-export const imagemDaNoticia = (n: Noticia) => `https://i.ytimg.com/vi/${n.imagem}.jpg`;
+// Escrita pela AMMO (sem fonte): a imagem é um ficheiro do site, que começa por «/».
+export const imagemDaNoticia = (n: Noticia) => (n.imagem.startsWith("/") ? n.imagem : `https://i.ytimg.com/vi/${n.imagem}.jpg`);
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 

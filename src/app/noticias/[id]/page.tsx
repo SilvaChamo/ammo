@@ -46,19 +46,25 @@ async function Conteudo({ params }: Pick<PageProps<"/noticias/[id]">, "params">)
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-2">
           <figure>
             <Image src={imagemDaNoticia(n)} alt="" width={1280} height={720} unoptimized className="aspect-video w-full rounded-lg border border-white/20 object-cover" />
-            <figcaption className="mt-2 text-xs text-neutral-400">{n.legenda}, no YouTube</figcaption>
+            <figcaption className="mt-2 text-xs text-neutral-400">{n.legenda}{n.imagem.startsWith("/") ? "" : ", no YouTube"}</figcaption>
           </figure>
           <div>
-            <div className="space-y-4 leading-normal text-neutral-300">
+            <div className="space-y-4 text-base leading-normal text-neutral-300">
               {n.texto.map((paragrafo) => (
                 <p key={paragrafo}>{paragrafo}</p>
               ))}
             </div>
             <p className="mt-6 text-neutral-400">
-              Fonte:{" "}
-              <a href={n.fonte.endereco} target="_blank" rel="noopener noreferrer" className="text-white underline hover:text-[#fcd116]">
-                {n.fonte.nome}
-              </a>
+              {n.fonte ? (
+                <>
+                  Fonte:{" "}
+                  <a href={n.fonte.endereco} target="_blank" rel="noopener noreferrer" className="text-white underline hover:text-[#fcd116]">
+                    {n.fonte.nome}
+                  </a>
+                </>
+              ) : (
+                "Publicado pela AMMO"
+              )}
             </p>
             <Link href="/noticias" className={`${BOTAO} mt-6 bg-[#fcd116] text-black`}>
               Todas as notícias

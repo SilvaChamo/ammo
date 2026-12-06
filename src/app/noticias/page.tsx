@@ -19,7 +19,7 @@ export default function PaginaDasNoticias() {
           slides={NOTICIAS.map((n) => ({
             chave: n.id,
             foto: n.imagem,
-            rotulo: `${dia(n)} ${mesEAno(n)} · ${n.fonte.nome}`,
+            rotulo: `${dia(n)} ${mesEAno(n)} · ${n.fonte?.nome ?? "AMMO"}`,
             titulo: n.titulo,
             bola: (
               <Link href={`/noticias/${n.id}`} aria-label={`Ler: ${n.titulo}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black hover:bg-[#fcd116]">
