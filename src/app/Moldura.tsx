@@ -127,21 +127,27 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
           )}
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/inscricao" className={`${BOTAO} text-[15px]! text-white group-data-[rolou]/topo:bg-white group-data-[rolou]/topo:text-black ${fundoAderir}`}>
+          <Link href="/inscricao" className={`${BOTAO} text-[15px]! ${base ? "bg-white text-black" : "text-white group-data-[rolou]/topo:bg-white group-data-[rolou]/topo:text-black"} ${fundoAderir}`}>
             Quero aderir
             <Seta />
           </Link>
           <MenuMovel>
             {MENU.map((item) =>
               item.mega ? (
-                <div key={item.href}>
-                  <p className="py-2">{item.texto}</p>
+                // Fechado: quem usa o menu abre o que quer ver.
+                <details key={item.href} className="group/sub">
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-2 [&::-webkit-details-marker]:hidden">
+                    {item.texto}
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/sub:rotate-180">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </summary>
                   {item.mega.categorias.map((c) => (
                     <a key={c.href} href={c.href} className="block py-2 pl-5 text-neutral-300 hover:text-[#fcd116]">
                       {c.texto}
                     </a>
                   ))}
-                </div>
+                </details>
               ) : (
                 <Link key={item.href} href={item.href} className="block py-2 hover:text-[#fcd116]">
                   {item.texto}
