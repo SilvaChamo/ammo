@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import CabecalhoDePerfil from "../CabecalhoDePerfil";
 import { Cabecalho, Rodape } from "../Moldura";
 import Entrar from "./Entrar";
@@ -6,6 +7,8 @@ import Entrar from "./Entrar";
 export const metadata: Metadata = { title: "Entrar | AMMO" };
 
 export default function PaginaDeEntrar() {
+  // Fechado em produção até haver contas reais: o acesso de demonstração não pode ficar público.
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <>
       <Cabecalho base="/" />

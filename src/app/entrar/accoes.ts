@@ -8,6 +8,7 @@ export type Estado = { erro?: string; valores?: Record<string, string> };
 // shortcut: ainda não há contas de artistas (a inscrição aguarda aprovação); este acesso é de demonstração e aceita
 // qualquer contacto com uma senha de 6 caracteres. Ligar a contas reais antes de publicar.
 export async function entrar(_anterior: Estado, dados: FormData): Promise<Estado> {
+  if (process.env.NODE_ENV === "production") return { erro: "Esta área ainda não está aberta." };
   const contacto = String(dados.get("contacto") ?? "").trim().slice(0, 120);
   const senha = String(dados.get("senha") ?? "");
   const valores = { contacto };

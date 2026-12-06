@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import PainelDoArtista, { type Vista } from "./PainelDoArtista";
 import { lerMusicas, lerPerfil } from "./dados";
@@ -9,6 +9,8 @@ export const metadata: Metadata = { title: "Painel do artista | AMMO" };
 
 // A sessão e a pesquisa são lidas dentro do Suspense, para a navegação até aqui ser imediata.
 export default function PaginaDoPainel(props: PageProps<"/artista">) {
+  // Fechado em produção até haver contas reais: o acesso de demonstração não pode ficar público.
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
       <Conteudo {...props} />

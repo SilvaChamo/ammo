@@ -17,6 +17,8 @@ const EXTENSOES = ["mp3", "m4a", "wav", "ogg", "flac"];
 const TAMANHO_MAXIMO = 30 * 1024 * 1024;
 
 async function comSessao() {
+  // Fechado em produção: um cookie escrito à mão não abre o envio de ficheiros.
+  if (process.env.NODE_ENV === "production") return false;
   return (await cookies()).get("ammo-sessao") !== undefined;
 }
 
