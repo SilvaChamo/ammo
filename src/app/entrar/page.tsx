@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
-import CabecalhoDePerfil from "../CabecalhoDePerfil";
-import { Cabecalho, Rodape } from "../Moldura";
 import Entrar from "./Entrar";
 
 export const metadata: Metadata = { title: "Entrar | AMMO" };
 
 export default function PaginaDeEntrar() {
   return (
-    <>
-      <Cabecalho base="/" />
-      <CabecalhoDePerfil titulo="Entrar" subtitulo="Aceda ao painel do artista." />
-      <main className="mx-auto w-full max-w-7xl bg-[#181818] px-6 py-16">
-        <Entrar />
-      </main>
-      <Rodape />
-    </>
+    <main className="flex min-h-dvh w-full items-center justify-center bg-[#181818] bg-[radial-gradient(circle_at_50%_0%,rgba(252,209,22,0.18),transparent_60%)] px-6 py-16">
+      <Entrar />
+    </main>
   );
 }
