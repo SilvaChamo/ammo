@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Capa de Story of My Life">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b3b4a"/><stop offset="0.55" stop-color="#0f5b4f"/><stop offset="1" stop-color="#f5a524"/>
+    </linearGradient>
+    <radialGradient id="luz" cx="0.72" cy="0.28" r="0.6">
+      <stop offset="0" stop-color="#fcd116" stop-opacity="0.55"/><stop offset="1" stop-color="#fcd116" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#fundo)"/>
+  <rect width="400" height="400" fill="url(#luz)"/>
+  <circle cx="290" cy="120" r="70" fill="#fcd116" fill-opacity="0.85"/><path d="M0 300 Q100 240 200 300 T400 300 L400 400 L0 400 Z" fill="#000" fill-opacity="0.35"/><path d="M40 60 L120 60 M40 84 L200 84 M40 108 L160 108" stroke="#fff" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/><text x="30" y="352" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#fff">STORY OF MY LIFE</text>
+  <rect x="0" y="0" width="400" height="400" fill="none" stroke="#000" stroke-opacity="0.25" stroke-width="2"/>
+</svg>

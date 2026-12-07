@@ -19,14 +19,15 @@ export default function PaginaDoPainel(props: PageProps<"/artista">) {
 async function Conteudo({ searchParams }: PageProps<"/artista">) {
   if (!(await cookies()).get("ammo-sessao")) redirect("/entrar");
 
-  const { q, v } = await searchParams;
+  const { q, v, a } = await searchParams;
   const termo = typeof q === "string" ? q.trim().slice(0, 120) : "";
-  const vista: Vista = v === "musicas" || v === "formacoes" || v === "perfil" ? v : "inicio";
+  const vistas = ["conversa", "musicas", "videos", "avisos", "formacoes", "perfil", "album"];
+  const vista: Vista = typeof v === "string" && vistas.includes(v) ? (v as Vista) : "inicio";
   const [musicas, perfil] = await Promise.all([lerMusicas(), lerPerfil()]);
   const pesquisa = termo.toLowerCase();
   const filtradas = pesquisa
     ? musicas.filter((m) => `${m.titulo} ${m.genero}`.toLowerCase().includes(pesquisa))
     : musicas;
 
-  return <PainelDoArtista vista={vista} musicas={filtradas} total={musicas.length} termo={termo} perfil={perfil} />;
+  return <PainelDoArtista vista={vista} albumId={typeof a === "string" ? a : null} musicas={filtradas} total={musicas.length} termo={termo} perfil={perfil} />;
 }

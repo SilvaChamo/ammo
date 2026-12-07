@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-export type Musica = { id: string; titulo: string; genero: string; ficheiro: string; tamanho: number; data: string };
+export type Musica = { id: string; titulo: string; genero: string; ficheiro: string; tamanho: number; data: string; tipo?: string; descricao?: string; featuring?: string };
 
 export type PerfilArtista = {
   nomeArtistico: string;
@@ -10,6 +10,9 @@ export type PerfilArtista = {
   organizacao: string;
   formacoes: string;
   redes: string;
+  telefone?: string;
+  email?: string;
+  nascimento?: string;
 };
 
 const PASTA = path.join(process.cwd(), "dados");
