@@ -10,7 +10,7 @@ export default function SegundaSecao({ nome, musica }: { nome: ReactNode; musica
   return (
     <div className="relative z-[1] overflow-x-clip">
       {nome && (
-        <div className="ml-[calc(50%-50vw)] w-screen bg-neutral-900 shadow-[0_1px_1px_rgb(255_255_255/0.2)]">
+        <div className="ml-[calc(50%-50vw)] w-screen bg-neutral-900/90 shadow-[0_1px_1px_rgb(255_255_255/0.2)]">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 [&_p]:text-[17px]">
             {musica}
             {nome}
@@ -19,7 +19,7 @@ export default function SegundaSecao({ nome, musica }: { nome: ReactNode; musica
       )}
     <div className="mx-auto max-w-7xl">
     <section className="grid gap-5 p-5 lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-5 pb-6 pt-6">
+      <div className="flex min-w-0 flex-col gap-5 pb-[85px] pt-5">
         <div className="grid grid-cols-2 gap-5">
           {FUNCIONALIDADES.map((f) => (
             <Link key={f.id} href={`/servicos/${f.id}`} className={CARTAO}>
@@ -40,7 +40,7 @@ export default function SegundaSecao({ nome, musica }: { nome: ReactNode; musica
           ))}
         </div>
       </div>
-      <div id="formulario" className="min-w-0 scroll-mt-28 lg:-mt-[270px] lg:-mb-[20px]">
+      <div id="formulario" className="min-w-0 scroll-mt-28 lg:-mt-[253px] lg:-mb-[45px]">
         <FormularioRapido />
       </div>
     </section>

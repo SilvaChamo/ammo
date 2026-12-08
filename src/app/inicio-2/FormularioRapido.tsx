@@ -25,7 +25,7 @@ export default function FormularioRapido() {
       <div className="rounded-t-xl border-x border-t border-white/20 bg-neutral-900 px-9 py-6">
         <h2 className="text-3xl font-bold">Envie-nos a sua reclamação</h2>
         <p className="mt-1 text-[14px] font-normal text-neutral-300">
-          Preencha o formulário abaixo e apresente a sua reclamação, logo que pudermos entraremos em contacto para o devido esclarecimento.
+          Preencha o formulário abaixo e apresente a sua inquietação, logo que pudermos, entraremos em contacto para o devido procedimento.
         </p>
       </div>
       <div className="grid gap-4 rounded-b-xl border border-white/20 bg-black p-9 sm:grid-cols-2">
