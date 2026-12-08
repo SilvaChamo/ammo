@@ -8,7 +8,8 @@ import MenuMovel from "./MenuMovel";
 import Topo from "./Topo";
 import VideosAPassar from "./VideosAPassar";
 
-const MENU: { href: string; texto: string; mega?: Mega }[] = [
+const MENU: { href: string; texto: string; mega?: Mega; sub?: { href: string; texto: string }[] }[] = [
+  { href: "/", texto: "Início", sub: [{ href: "/inicio-2/", texto: "Início 2" }] },
   { href: "/sons-de-mocambique", texto: "Música", mega: MEGA_MUSICA },
   { href: "/sons-de-mocambique/videos", texto: "Vídeos", mega: MEGA_VIDEOS },
   { href: "/bandas", texto: "Bandas" },
@@ -119,6 +120,22 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
                 </button>
                 <PainelDoMenu {...item.mega} />
               </div>
+            ) : item.sub ? (
+              // Submenu simples: uma lista por baixo do botão, no mesmo estilo do painel.
+              <div key={item.href} className="group relative -mx-2 -my-8 px-2 py-8 lg:-mx-3 lg:px-3">
+                <button type="button" aria-haspopup="true" className="cursor-pointer hover:text-[#fcd116] group-focus-within:text-[#fcd116] group-hover:text-[#fcd116]">
+                  {item.texto}
+                </button>
+                <ul className="invisible absolute left-0 top-[calc(100%-2rem)] z-20 min-w-40 border border-white/15 bg-black/80 py-2 text-nota backdrop-blur-md transition-[visibility] delay-200 duration-0 group-focus-within:visible group-focus-within:delay-0 group-hover:visible group-hover:delay-150">
+                  {item.sub.map((s) => (
+                    <li key={s.href}>
+                      <Link href={s.href} className="block px-4 py-1.5 hover:text-[#fcd116]">
+                        {s.texto}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : (
               <Link key={item.href} href={item.href} className="hover:text-[#fcd116]">
                 {item.texto}
@@ -133,7 +150,7 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
           </Link>
           <MenuMovel>
             {MENU.map((item) =>
-              item.mega ? (
+              item.mega || item.sub ? (
                 // Fechado: quem usa o menu abre o que quer ver.
                 <details key={item.href} className="group/sub">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-3 [&::-webkit-details-marker]:hidden">
@@ -142,7 +159,7 @@ export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fund
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </summary>
-                  {item.mega.categorias.map((c) => (
+                  {(item.mega?.categorias ?? item.sub ?? []).map((c) => (
                     <a key={c.href} href={c.href} className="block py-2.5 pl-11 pr-6 text-neutral-300 hover:text-[#fcd116]">
                       {c.texto}
                     </a>
@@ -167,7 +184,7 @@ export function Rodape() {
       <div className="mx-auto flex max-w-miolo flex-col justify-between gap-6 md:flex-row">
         <p>© 2026 Associação dos Músicos Moçambicanos</p>
         <nav aria-label="Rodapé" className="flex flex-wrap gap-6">
-          {MENU.map((item) => (
+          {MENU.filter((item) => !item.sub).map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-white">
               {item.texto}
             </Link>

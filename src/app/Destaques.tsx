@@ -32,8 +32,10 @@ const SLIDES = [
 
 const ESPERA = 7000;
 
-export default function Destaques({ children }: { children: ReactNode }) {
-  const [actual, setActual] = useState(0);
+export default function Destaques({ children, actual: controlado, aoMudar, semPontos = false, descricaoTresLinhas = false }: { children: ReactNode; actual?: number; aoMudar?: (i: number) => void; semPontos?: boolean; descricaoTresLinhas?: boolean }) {
+  const [interno, setInterno] = useState(0);
+  const actual = controlado ?? interno;
+  const setActual = aoMudar ?? setInterno;
   const [parado, setParado] = useState(false); // com o rato ou o foco em cima, não muda sozinho
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export default function Destaques({ children }: { children: ReactNode }) {
                 ))}
               </h1>
               <p {...entrada(slide.linhas.length)}>
-                <span className="mt-[clamp(0.75rem,2.5svh,1.5rem)] block max-w-lg text-[clamp(0.875rem,2.2svh,1.125rem)] leading-normal text-neutral-300">
+                <span className={`mt-[clamp(0.75rem,2.5svh,1.5rem)] block max-w-lg text-[clamp(0.875rem,2.2svh,1.125rem)] leading-normal text-neutral-300${descricaoTresLinhas ? " min-h-[3lh]" : ""}`}>
                   {slide.texto}
                 </span>
               </p>
@@ -81,7 +83,7 @@ export default function Destaques({ children }: { children: ReactNode }) {
         })}
       </div>
       {children}
-      <div className="mt-[clamp(0rem,calc(3svh-1rem),1rem)] flex">
+      <div className={`mt-[clamp(0rem,calc(3svh-1rem),1rem)] flex${semPontos ? " hidden" : ""}`}>
         {SLIDES.map((_, i) => (
           <button
             key={i}
@@ -98,5 +100,27 @@ export default function Destaques({ children }: { children: ReactNode }) {
         ))}
       </div>
     </div>
+  );
+}
+
+// Os pontos sozinhos, para os pôr noutra linha (ex.: junto aos controlos do vídeo).
+export function Pontos({ actual, aoMudar }: { actual: number; aoMudar: (i: number) => void }) {
+  return (
+    <>
+      {SLIDES.map((_, i) => (
+        <button
+          key={i}
+          type="button"
+          onClick={() => aoMudar(i)}
+          aria-label={`Ver o destaque ${i + 1}`}
+          aria-current={i === actual}
+          className="group/ponto grid h-6 cursor-pointer place-items-center px-[3px] first:-ml-[3px]"
+        >
+          <span
+            className={`block h-2.5 rounded-full transition-all duration-300 group-hover/ponto:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none ${i === actual ? "w-10 bg-[#ff3b57]" : "w-2.5 bg-white/60"}`}
+          />
+        </button>
+      ))}
+    </>
   );
 }

@@ -6,6 +6,7 @@ const fonte = Play({
   variable: "--font-fonte",
   weight: ["400", "700"],
   subsets: ["latin"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

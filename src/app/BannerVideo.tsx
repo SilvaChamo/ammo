@@ -18,7 +18,7 @@ const REDONDO =
 
 // Há dois leitores sobrepostos: um à vista e outro escondido, que carrega o vídeo seguinte.
 // Assim a troca é feita sem o círculo de espera e sem parar.
-export default function BannerVideo({ children, abaixo }: { children: ReactNode; abaixo: ReactNode }) {
+export default function BannerVideo({ children, abaixo, pontos = null, secaoDepois }: { children: ReactNode | ((som: ReactNode, musica: ReactNode, nome: ReactNode, pausa: ReactNode) => ReactNode); abaixo: ReactNode; controlesAcima?: boolean; pontos?: ReactNode; secaoDepois?: (nome: ReactNode, musica: ReactNode, pausa: ReactNode) => ReactNode }) {
   const leitorA = useRef<HTMLIFrameElement>(null);
   const leitorB = useRef<HTMLIFrameElement>(null);
   const [carregar, setCarregar] = useState(false);
@@ -171,9 +171,81 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
     setSom(!som);
   }
 
+  // Os controlos do vídeo. Na Início 2 os botões vão para a linha do «Quero aderir» e o nome fica na faixa dos cartões.
+  const nome = carregar ? (
+    <p className="min-w-0 truncate text-nota text-neutral-200">
+      <Link href={`/video/${MUSICAS[vista.musica].id}`} className="hover:underline" title="Ver na página do vídeo">
+        <strong className="font-bold text-white">{MUSICAS[vista.musica].artista}</strong> –{" "}
+        {MUSICAS[vista.musica].titulo}
+      </Link>
+    </p>
+  ) : null;
+  // O botão de som fica à parte, para a Início 2 o pôr antes dos pontos; os de controlo da música vêm a seguir.
+  const botaoSom = (
+    <>
+      {carregar && (
+        <button
+          type="button"
+          onClick={alternarSom}
+          aria-label={som ? "Desactivar o som do fundo" : "Activar o som do fundo"}
+          aria-pressed={som}
+          className={REDONDO}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+            <path d={som ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" : "M17 9l5 6M22 9l-5 6"} />
+          </svg>
+        </button>
+      )}
+    </>
+  );
+  const botaoAnterior = carregar ? (
+    <button type="button" onClick={() => saltar(-1)} aria-label="Vídeo anterior" title="Vídeo anterior" className={REDONDO}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+    </button>
+  ) : null;
+  const botaoPausa = (
+    <button type="button" onClick={alternar} aria-label={parado ? "Tocar o vídeo do fundo" : "Parar o vídeo do fundo"} className={REDONDO}>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+        <path d={parado ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
+      </svg>
+    </button>
+  );
+  const botaoSeguinte = carregar ? (
+    <button type="button" onClick={() => saltar(1)} aria-label="Vídeo seguinte" title="Vídeo seguinte" className={REDONDO}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+  ) : null;
+  const botoesMusica = (
+    <>
+      {botaoAnterior}
+      {botaoPausa}
+      {botaoSeguinte}
+    </>
+  );
+  const botoes = (
+    <>
+      {botaoSom}
+      {botoesMusica}
+    </>
+  );
+
+  const controles = (
+    <div className="absolute inset-x-0 bottom-3 z-[1] mx-auto flex max-w-7xl items-center justify-end gap-2 px-6">
+      {pontos}
+      {nome}
+      {botoes}
+    </div>
+  );
+
   // A secção sobe por baixo da barra do topo (81px de altura), que é transparente.
   return (
-    <section className="relative -mt-[81px] flex min-h-svh flex-col pt-[81px]">
+    <>
+    <section className={secaoDepois ? "relative -mt-[81px] flex min-h-[calc(100svh-220px)] flex-col pt-[81px]" : "relative -mt-[81px] flex min-h-svh flex-col pt-[81px]"}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size]">
         {/* Os 200px a mais empurram o título do YouTube para fora da vista, sem ampliar o vídeo. */}
         {carregar &&
@@ -189,60 +261,15 @@ export default function BannerVideo({ children, abaixo }: { children: ReactNode;
               referrerPolicy="strict-origin-when-cross-origin"
             />
           ))}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.75)_75%)]" />
+        <div className={secaoDepois ? "absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.5)_75%)]" : "absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.75)_75%)]"} />
       </div>
       <div className="relative flex flex-1 flex-col justify-center">
-        {children}
-        <div className="absolute inset-x-0 bottom-3 z-[1] mx-auto flex max-w-7xl items-center justify-end gap-2 px-6">
-          {carregar && (
-            <p className="min-w-0 truncate text-nota text-neutral-200">
-              <Link href={`/video/${MUSICAS[vista.musica].id}`} className="hover:underline" title="Ver na página do vídeo">
-                <strong className="font-bold text-white">{MUSICAS[vista.musica].artista}</strong> –{" "}
-                {MUSICAS[vista.musica].titulo}
-              </Link>
-            </p>
-          )}
-          {carregar && (
-            <button
-              type="button"
-              onClick={alternarSom}
-              aria-label={som ? "Desactivar o som do fundo" : "Activar o som do fundo"}
-              aria-pressed={som}
-              className={REDONDO}
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
-                <path d={som ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" : "M17 9l5 6M22 9l-5 6"} />
-              </svg>
-            </button>
-          )}
-          {carregar && (
-            <button type="button" onClick={() => saltar(-1)} aria-label="Vídeo anterior" title="Vídeo anterior" className={REDONDO}>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M15 6l-6 6 6 6" />
-              </svg>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={alternar}
-            aria-label={parado ? "Tocar o vídeo do fundo" : "Parar o vídeo do fundo"}
-            className={REDONDO}
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-              <path d={parado ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z"} />
-            </svg>
-          </button>
-          {carregar && (
-            <button type="button" onClick={() => saltar(1)} aria-label="Vídeo seguinte" title="Vídeo seguinte" className={REDONDO}>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-            </button>
-          )}
-        </div>
+        {typeof children === "function" ? children(botaoSom, botoesMusica, nome, botaoPausa) : children}
+        {!secaoDepois && controles}
       </div>
       {abaixo}
     </section>
+    {secaoDepois?.(nome, <>{botaoAnterior}{botaoSeguinte}</>, botaoPausa)}
+    </>
   );
 }
