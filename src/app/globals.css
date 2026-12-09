@@ -50,7 +50,7 @@ body {
   texto não sair do lugar.
 */
 .bloco {
-  --largo: 0;
+  --largo: 1;
   --margem: max(0px, (100% - 78.25rem) / 2 - 24px);
   --enchimento: 24px;
   margin-inline: calc((1 - var(--largo)) * var(--margem));
@@ -135,4 +135,24 @@ body {
   background-position: right 0.75rem center;
   background-size: 0.875rem;
   padding-right: 2.25rem;
+}
+
+/* Barra de progresso da pílula do vídeo: enche durante a espera de cada destaque. */
+@keyframes progresso {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Botão play da pílula: pulsa enquanto o vídeo está a tocar. */
+@keyframes pulsar {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgb(255 255 255 / 0);
+  }
 }

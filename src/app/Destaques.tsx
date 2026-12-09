@@ -15,7 +15,7 @@ const colorida = (palavra: string) =>
   });
 
 // Slides de texto do banner. Os ganhos descritos são os do plano da AMMO.
-const SLIDES = [
+export const SLIDES = [
   {
     linhas: ["Onde o que mais", "importa é a sua", colorida("música")],
     texto: "Construa sua base de fãs, desenvolva seu negócio e crie um mundo ao redor da sua música.",
@@ -30,7 +30,7 @@ const SLIDES = [
   },
 ];
 
-const ESPERA = 7000;
+export const ESPERA = 7000;
 
 export default function Destaques({ children, actual: controlado, aoMudar, semPontos = false, descricaoTresLinhas = false }: { children: ReactNode; actual?: number; aoMudar?: (i: number) => void; semPontos?: boolean; descricaoTresLinhas?: boolean }) {
   const [interno, setInterno] = useState(0);
@@ -117,8 +117,10 @@ export function Pontos({ actual, aoMudar }: { actual: number; aoMudar: (i: numbe
           className="group/ponto grid h-6 cursor-pointer place-items-center px-[3px] first:-ml-[3px]"
         >
           <span
-            className={`block h-2.5 rounded-full transition-all duration-300 group-hover/ponto:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none ${i === actual ? "w-10 bg-[#ff3b57]" : "w-2.5 bg-white/60"}`}
-          />
+            className={`relative block h-2.5 overflow-hidden rounded-full transition-all duration-300 group-hover/ponto:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none ${i === actual ? "w-10 bg-[#fcd116]/40" : "w-2.5 bg-white/60"}`}
+          >
+            {i === actual && <span key={actual} className="absolute inset-y-0 left-0 bg-[#fcd116]" style={{ animation: `progresso ${ESPERA}ms linear forwards` }} />}
+          </span>
         </button>
       ))}
     </>

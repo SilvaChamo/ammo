@@ -18,7 +18,7 @@ export function useAlvo(id: string) {
 }
 
 // Uma notícia de cada vez para cima, em volta sem fim, com 3 à vista. Pára com o rato ou o teclado em cima.
-// O título e o botão vêm da página; as setas e os pontos, por baixo do botão, mexem no carrossel.
+// O título e o botão vêm da página; os pontos ficam antes do botão e as setas depois, e mexem no carrossel.
 // sentido: 1 para a frente, -1 para trás, 0 num salto pelos pontos (sem deslizar).
 // setasNaFaixa: as setas vão para a faixa do topo da Início 2 (#setas-da-faixa); no lugar delas fica o espaço das setas do vídeo (#setas-do-video).
 export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = false }: { titulo: ReactNode; botao: ReactNode; setasNaFaixa?: boolean }) {
@@ -52,12 +52,8 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         {titulo}
-        <div className="flex flex-col items-end gap-4">
-          <div className="flex items-center gap-3">
-            {botao}
-            {setasNaFaixa ? <span id="setas-do-video" className="flex items-center gap-3" /> : setas}
-          </div>
-          <div role="group" aria-label="Escolher a notícia" className="flex items-center">
+        <div className="flex items-center gap-3">
+          <div role="group" aria-label="Escolher a notícia" className="flex items-center gap-2">
             {NOTICIAS.map((noticia, i) => (
               <button
                 key={noticia.id}
@@ -68,12 +64,14 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
                   setSentido(0);
                   setN(i);
                 }}
-                className="group/ponto grid h-6 w-5 cursor-pointer place-items-center"
+                className="group/ponto grid h-6 cursor-pointer place-items-center"
               >
-                <span className="h-2 w-2 rounded-full bg-white/40 transition duration-500 group-hover/ponto:bg-white group-aria-pressed/ponto:scale-[1.9] group-aria-pressed/ponto:bg-[#fcd116] motion-reduce:transition-none" />
+                <span className="h-2.5 w-2.5 rounded-full bg-white/40 transition-[width,background-color] duration-500 group-hover/ponto:bg-white group-aria-pressed/ponto:w-7 group-aria-pressed/ponto:bg-[#fcd116] motion-reduce:transition-none" />
               </button>
             ))}
           </div>
+          {botao}
+          {setasNaFaixa ? <span id="setas-do-video" className="flex items-center gap-3" /> : setas}
         </div>
       </div>
       {setasNaFaixa && alvoFaixa && createPortal(setas, alvoFaixa)}
