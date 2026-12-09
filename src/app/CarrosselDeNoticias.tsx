@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { NOTICIAS } from "./dados-noticias";
 import Icone from "./Icone";
 import { CartaoDaNoticia } from "./Noticias";
@@ -9,14 +10,23 @@ const VISIVEIS = 3;
 
 const SETA = "grid h-[45px] w-[45px] shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 hover:border-white";
 
+// Elemento de uma página com este id, depois de montar (para as setas poderem ir para outra secção).
+export function useAlvo(id: string) {
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  useEffect(() => setAlvo(document.getElementById(id)), [id]);
+  return alvo;
+}
+
 // Uma notícia de cada vez para cima, em volta sem fim, com 3 à vista. Pára com o rato ou o teclado em cima.
 // O título e o botão vêm da página; as setas e os pontos, por baixo do botão, mexem no carrossel.
 // sentido: 1 para a frente, -1 para trás, 0 num salto pelos pontos (sem deslizar).
-export default function CarrosselDeNoticias({ titulo, botao }: { titulo: ReactNode; botao: ReactNode }) {
+// setasNaFaixa: as setas vão para a faixa do topo da Início 2 (#setas-da-faixa); no lugar delas fica o espaço das setas do vídeo (#setas-do-video).
+export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = false }: { titulo: ReactNode; botao: ReactNode; setasNaFaixa?: boolean }) {
   const [n, setN] = useState(0);
   const [sentido, setSentido] = useState(1);
   const [parado, setParado] = useState(false);
   const total = NOTICIAS.length;
+  const alvoFaixa = useAlvo("setas-da-faixa");
 
   useEffect(() => {
     if (parado || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -32,6 +42,12 @@ export default function CarrosselDeNoticias({ titulo, botao }: { titulo: ReactNo
     setN((n + passo + total) % total);
   };
 
+  const setas = ([["anterior", "Notícia anterior", -1], ["seguinte", "Notícia seguinte", 1]] as const).map(([icone, texto, passo]) => (
+    <button key={icone} type="button" aria-label={texto} onClick={() => andar(passo)} className={SETA}>
+      <Icone nome={icone} className="h-4 w-4" />
+    </button>
+  ));
+
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -39,11 +55,7 @@ export default function CarrosselDeNoticias({ titulo, botao }: { titulo: ReactNo
         <div className="flex flex-col items-end gap-4">
           <div className="flex items-center gap-3">
             {botao}
-            {([["anterior", "Notícia anterior", -1], ["seguinte", "Notícia seguinte", 1]] as const).map(([icone, texto, passo]) => (
-              <button key={icone} type="button" aria-label={texto} onClick={() => andar(passo)} className={SETA}>
-                <Icone nome={icone} className="h-4 w-4" />
-              </button>
-            ))}
+            {setasNaFaixa ? <span id="setas-do-video" className="flex items-center gap-3" /> : setas}
           </div>
           <div role="group" aria-label="Escolher a notícia" className="flex items-center">
             {NOTICIAS.map((noticia, i) => (
@@ -64,6 +76,7 @@ export default function CarrosselDeNoticias({ titulo, botao }: { titulo: ReactNo
           </div>
         </div>
       </div>
+      {setasNaFaixa && alvoFaixa && createPortal(setas, alvoFaixa)}
       {/* 3 linhas iguais, da altura da notícia mais alta; todas as notícias partem da primeira e deslocam-se daí. */}
     <ul
       aria-label="Notícias em destaque"

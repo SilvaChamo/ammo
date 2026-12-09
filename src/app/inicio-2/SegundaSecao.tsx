@@ -5,18 +5,17 @@ import { Seta } from "../Moldura";
 import { CARTAO, Vidro } from "../SecoesDaHome";
 import FormularioRapido from "./FormularioRapido";
 
-// Segunda secção: a faixa de largura total com os controlos da música e os títulos; à esquerda os 4 cartões; à direita o formulário.
-export default function SegundaSecao({ nome, musica }: { nome: ReactNode; musica: ReactNode }) {
+// Segunda secção: a faixa de largura total com as setas das notícias e o título da música; à esquerda os 4 cartões; à direita o formulário.
+export default function SegundaSecao({ nome }: { nome: ReactNode }) {
   return (
     <div className="relative z-[1] overflow-x-clip">
-      {nome && (
-        <div className="ml-[calc(50%-50vw)] w-screen bg-neutral-900/90 shadow-[0_1px_1px_rgb(255_255_255/0.2)]">
-          <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 [&_p]:text-[17px]">
-            {musica}
-            {nome}
-          </div>
+      <div className="ml-[calc(50%-50vw)] w-screen bg-neutral-900/90 shadow-[0_1px_1px_rgb(255_255_255/0.2)]">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 [&_p]:text-[17px]">
+          {/* As setas das notícias entram aqui (CarrosselDeNoticias). */}
+          <span id="setas-da-faixa" className="flex items-center gap-3" />
+          {nome}
         </div>
-      )}
+      </div>
     <div className="mx-auto max-w-7xl">
     <section className="grid gap-5 p-5 lg:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-5 pb-[85px] pt-5">

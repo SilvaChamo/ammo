@@ -9,7 +9,7 @@ import SegundaSecao from "./SegundaSecao";
 export default function HeroInicio2({ cta }: { cta: ReactNode }) {
   const [actual, setActual] = useState(0);
   return (
-    <BannerVideo abaixo={null} secaoDepois={(nome, musica) => <SegundaSecao nome={nome} musica={musica} />}>
+    <BannerVideo abaixo={null} secaoDepois={(nome) => <SegundaSecao nome={nome} />}>
       {(botaoSom, _musica, _nome, botaoPausa) => (
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-6 pb-14 pt-[clamp(1rem,4svh,6rem)] [@media(max-height:700px)]:pt-2">
           <div>

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useAlvo } from "./CarrosselDeNoticias";
 import { VIDEOS_COM_IMAGEM } from "./catalogo";
 import { VIDEOS } from "./lista-videos";
 import { avisarQueVaiTocar, ORIGEM, useCalarQuandoOutroToca, usePausarAoSair } from "./pausar";
@@ -18,7 +20,9 @@ const REDONDO =
 
 // Há dois leitores sobrepostos: um à vista e outro escondido, que carrega o vídeo seguinte.
 // Assim a troca é feita sem o círculo de espera e sem parar.
-export default function BannerVideo({ children, abaixo, pontos = null, secaoDepois }: { children: ReactNode | ((som: ReactNode, musica: ReactNode, nome: ReactNode, pausa: ReactNode) => ReactNode); abaixo: ReactNode; controlesAcima?: boolean; pontos?: ReactNode; secaoDepois?: (nome: ReactNode, musica: ReactNode, pausa: ReactNode) => ReactNode }) {
+export default function BannerVideo({ children, abaixo, pontos = null, secaoDepois }: { children: ReactNode | ((som: ReactNode, musica: ReactNode, nome: ReactNode, pausa: ReactNode) => ReactNode); abaixo: ReactNode; controlesAcima?: boolean; pontos?: ReactNode; secaoDepois?: (nome: ReactNode) => ReactNode }) {
+  // Na Início 2 as setas do vídeo vão para a secção de notícias (#setas-do-video), com o tamanho que já têm.
+  const alvoVideo = useAlvo("setas-do-video");
   const leitorA = useRef<HTMLIFrameElement>(null);
   const leitorB = useRef<HTMLIFrameElement>(null);
   const [carregar, setCarregar] = useState(false);
@@ -269,7 +273,8 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
       </div>
       {abaixo}
     </section>
-    {secaoDepois?.(nome, <>{botaoAnterior}{botaoSeguinte}</>, botaoPausa)}
+    {secaoDepois?.(nome)}
+    {secaoDepois && alvoVideo && createPortal(<>{botaoAnterior}{botaoSeguinte}</>, alvoVideo)}
     </>
   );
 }
