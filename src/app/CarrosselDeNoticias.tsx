@@ -8,7 +8,7 @@ import { CartaoDaNoticia } from "./Noticias";
 
 const VISIVEIS = 3;
 
-const SETA = "grid h-[45px] w-[45px] shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 hover:border-white";
+const SETA = "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 hover:border-white";
 
 // Elemento de uma página com este id, depois de montar (para as setas poderem ir para outra secção).
 export function useAlvo(id: string) {

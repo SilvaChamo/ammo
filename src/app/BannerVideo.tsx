@@ -17,6 +17,8 @@ const TROCAR = 0.8; // segundos antes do fim em que se passa para ele, antes do 
 
 const REDONDO =
   "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
+const SETA_VIDEO =
+  "grid h-[45px] w-[45px] shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
 
 // Há dois leitores sobrepostos: um à vista e outro escondido, que carrega o vídeo seguinte.
 // Assim a troca é feita sem o círculo de espera e sem parar.
@@ -204,7 +206,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
     </>
   );
   const botaoAnterior = carregar ? (
-    <button type="button" onClick={() => saltar(-1)} aria-label="Vídeo anterior" title="Vídeo anterior" className={REDONDO}>
+    <button type="button" onClick={() => saltar(-1)} aria-label="Vídeo anterior" title="Vídeo anterior" className={SETA_VIDEO}>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" />
       </svg>
@@ -218,7 +220,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
     </button>
   );
   const botaoSeguinte = carregar ? (
-    <button type="button" onClick={() => saltar(1)} aria-label="Vídeo seguinte" title="Vídeo seguinte" className={REDONDO}>
+    <button type="button" onClick={() => saltar(1)} aria-label="Vídeo seguinte" title="Vídeo seguinte" className={SETA_VIDEO}>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6" />
       </svg>
