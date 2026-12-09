@@ -53,7 +53,7 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
       <div className="flex flex-wrap items-start justify-between gap-4">
         {titulo}
         <div className="flex items-center gap-3">
-          <div role="group" aria-label="Escolher a notícia" className="flex items-center gap-2">
+          <div role="group" aria-label="Escolher a notícia" className="flex items-center">
             {NOTICIAS.map((noticia, i) => (
               <button
                 key={noticia.id}
@@ -64,9 +64,11 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
                   setSentido(0);
                   setN(i);
                 }}
-                className="group/ponto grid h-6 cursor-pointer place-items-center"
+                className="group/ponto grid h-6 cursor-pointer place-items-center px-[3px] first:-ml-[3px]"
               >
-                <span className="h-2.5 w-2.5 rounded-full bg-white/40 transition-[width,background-color] duration-500 group-hover/ponto:bg-white group-aria-pressed/ponto:w-7 group-aria-pressed/ponto:bg-[#fcd116] motion-reduce:transition-none" />
+                <span
+                  className={`block h-2.5 rounded-full transition-all duration-300 group-hover/ponto:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none ${i === n ? "w-10 bg-[#ff3b57]" : "w-2.5 bg-white/60"}`}
+                />
               </button>
             ))}
           </div>

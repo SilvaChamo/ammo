@@ -115,7 +115,7 @@ export function SecoesDaHome({ semGanhos = false }: { semGanhos?: boolean } = {}
               setasNaFaixa={semGanhos}
               titulo={<h2 className="text-3xl font-extrabold lg:text-5xl">Em destaque</h2>}
               botao={
-                <Link href="/noticias" className={`${BOTAO_GRANDE.replace("h-12", "h-[45px]")} shrink-0 bg-[#fcd116] text-black`}>
+                <Link href="/noticias" className={`${BOTAO_GRANDE.replace("h-12", "h-10")} shrink-0 bg-[#fcd116] text-black`}>
                   Ver mais notícias
                   <Seta grande />
                 </Link>

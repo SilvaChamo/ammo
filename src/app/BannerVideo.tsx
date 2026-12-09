@@ -20,7 +20,7 @@ const PAUSA_PILULA =
 const REDONDO =
   "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
 const SETA_VIDEO =
-  "grid h-[45px] w-[45px] shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
+  "grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
 
 // Há dois leitores sobrepostos: um à vista e outro escondido, que carrega o vídeo seguinte.
 // Assim a troca é feita sem o círculo de espera e sem parar.
