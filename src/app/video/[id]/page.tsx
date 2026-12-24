@@ -94,6 +94,7 @@ async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
   const video = VIDEO_POR_ID.get((await params).id);
   if (!video) notFound();
   const { doArtista, aleatorios } = relacionados(video.id, video.artista);
+  const fila = [...doArtista, ...aleatorios];
   const data = VIDEOS.find((v) => v.id === video.id)?.data;
   const publicado = data && new Date(data).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -101,16 +102,39 @@ async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
     <div className="bg-[#181818]">
     <main className="group/palco grid w-full items-start gap-x-4 px-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_clamp(18rem,25%,29rem)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:group-has-[[name=largo]:checked]/palco:col-span-2">
-        <Leitor key={video.id} id={video.id} nome={`${video.artista} – ${video.titulo}`} seguintes={[...doArtista, ...aleatorios].map((v) => v.id)} />
+        <Leitor key={video.id} id={video.id} nome={`${video.artista} – ${video.titulo}`} seguintes={fila.map((v) => v.id)} />
       </div>
       <div className="min-w-0 lg:col-start-1 lg:row-start-2">
         <Conversa key={`conversa-${video.id}`} id={video.id} titulo={video.titulo} artista={video.artista} doArtista={doArtista.length + 1} publicado={publicado} />
       </div>
 
       <aside aria-label="A seguir" className="mt-8 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:group-has-[[name=largo]:checked]/palco:row-span-1 lg:group-has-[[name=largo]:checked]/palco:row-start-2 lg:group-has-[[name=largo]:checked]/palco:mt-5">
+        {/* Como no YouTube: o que vem a seguir; a abrir, os que se seguem a esse. */}
+        <details key={video.id} className="group/fila mb-2 border border-white/15 bg-white/5">
+          <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-base">
+                <strong>A seguir:</strong> {fila[0].artista} – {fila[0].titulo}
+              </span>
+              <span className="mt-1 block truncate text-xs text-neutral-400">Lista – Mais músicas de {video.artista}</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 group-open/fila:rotate-180">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          <ul className="max-h-80 overflow-y-auto border-t border-white/15">
+            {fila.slice(0, 20).map((v) => (
+              <li key={v.id} className="odd:bg-white/5">
+                <Link href={`/video/${v.id}`} className="block truncate px-3 py-2 text-[13px] hover:text-[#fcd116]">
+                  <strong>{v.artista}</strong> – {v.titulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
         <ul>
           <CartaoDeVarias videos={doArtista.length > 1 ? doArtista : aleatorios} titulo={doArtista.length > 1 ? `Mais músicas de ${video.artista}` : "Mais músicas"} />
-          <ALista videos={[...doArtista, ...aleatorios]} />
+          <ALista videos={fila} />
         </ul>
       </aside>
     </main>
