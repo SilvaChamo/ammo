@@ -21,6 +21,16 @@ export default function Leitor({ id, nome, seguintes }: { id: string; nome: stri
     tocados.add(id);
     let ouvido = false;
     let acabou = false;
+    // Com a janela escondida um leitor novo não arranca: o seguinte carrega neste, e a página acerta-se ao voltar.
+    let aqui = id;
+    let segundo = 0;
+    const abrir = (v: string, de = 0) => {
+      tocarAoAbrir(`/video/${v}`, de);
+      router.push(`/video/${v}`);
+    };
+    const voltar = () => {
+      if (!document.hidden && aqui !== id) abrir(aqui, segundo);
+    };
     // O leitor só envia o seu estado depois de lhe dizermos que estamos a ouvir.
     const chamar = setInterval(() => {
       if (!ouvido) quadro.contentWindow?.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), ORIGEM);
@@ -30,6 +40,8 @@ export default function Leitor({ id, nome, seguintes }: { id: string; nome: stri
       ouvido = true;
       const { event, info } = JSON.parse(e.data);
       const estado = event === "onStateChange" ? info : info?.playerState;
+      if (typeof info?.currentTime === "number") segundo = info.currentTime;
+      if (estado === 1) acabou = false;
       if (estado !== 0 || acabou) return;
       acabou = true;
       let proximo = seguintes.find((v) => !tocados.has(v));
@@ -38,13 +50,18 @@ export default function Leitor({ id, nome, seguintes }: { id: string; nome: stri
         proximo = seguintes[0];
       }
       if (!proximo) return;
-      tocarAoAbrir(`/video/${proximo}`);
-      router.push(`/video/${proximo}`);
+      if (!document.hidden) return abrir(proximo);
+      aqui = proximo;
+      segundo = 0;
+      tocados.add(proximo);
+      quadro.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "loadVideoById", args: [proximo] }), ORIGEM);
     };
     addEventListener("message", ouvir);
+    document.addEventListener("visibilitychange", voltar);
     return () => {
       clearInterval(chamar);
       removeEventListener("message", ouvir);
+      document.removeEventListener("visibilitychange", voltar);
     };
   }, [id, seguintes, router]);
 

@@ -4,14 +4,18 @@ export const ORIGEM = "https://www.youtube-nocookie.com";
 
 // A ligação em que se carregou por último: vale mesmo que a página demore a abrir. Andar para trás ou para a frente não conta.
 let clicado = "";
+let inicio = 0; // segundo por onde começa o que se abre a seguir
 if (typeof window !== "undefined") {
-  addEventListener("click", (e) => (clicado = (e.target as Element).closest("a")?.pathname ?? ""), true);
+  addEventListener("click", (e) => ((inicio = 0), (clicado = (e.target as Element).closest("a")?.pathname ?? "")), true);
   // Na captura: tem de correr antes de a página anterior voltar a aparecer.
-  addEventListener("popstate", () => (clicado = ""), true);
+  addEventListener("popstate", () => ((inicio = 0), (clicado = "")), true);
 }
 
 // Para passar sozinho ao vídeo seguinte: conta como se se tivesse carregado nele.
-export const tocarAoAbrir = (pagina: string) => (clicado = pagina);
+export const tocarAoAbrir = (pagina: string, segundo = 0) => {
+  clicado = pagina;
+  inicio = Math.floor(segundo);
+};
 
 // Com Cache Components a página anterior fica escondida e não é desfeita: sem isto o som continuava.
 export function usePausarAoSair(leitor: RefObject<HTMLIFrameElement | null>) {
@@ -33,7 +37,7 @@ export function useLeitorSoAVista(caixa: RefObject<HTMLDivElement | null>, ender
     quadro.allowFullscreen = true;
     quadro.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     quadro.referrerPolicy = "strict-origin-when-cross-origin";
-    quadro.src = `${endereco}&autoplay=${clicado === pagina ? 1 : 0}`;
+    quadro.src = `${endereco}&autoplay=${clicado === pagina ? 1 : 0}&start=${clicado === pagina ? inicio : 0}`;
     caixa.current?.append(quadro);
     return () => quadro.remove();
   }, [caixa, endereco, pagina, nome]);
