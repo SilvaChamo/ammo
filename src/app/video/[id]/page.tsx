@@ -31,7 +31,7 @@ function ALista({ videos, className }: { videos: Musica[]; className: string }) 
       {videos.map((v) => (
         <li key={v.id} className="odd:bg-white/5">
           <Link href={`/video/${v.id}`} className="group flex gap-3 p-2">
-            <span className="relative aspect-video w-28 shrink-0 overflow-hidden bg-neutral-900">
+            <span className="relative aspect-video w-[clamp(7rem,10vw,14rem)] shrink-0 overflow-hidden bg-neutral-900">
               <Image src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" fill unoptimized className="object-cover" />
             </span>
             <span className="min-w-0">
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps<"/video/[id]">): Pr
 export default function PaginaDoVideo({ params }: PageProps<"/video/[id]">) {
   return (
     <>
-      <Cabecalho base="/" />
+      <Cabecalho base="/" largo />
       <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
@@ -72,7 +72,7 @@ async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
 
   return (
     <div className="bg-[#181818]">
-    <main className="group/palco mx-auto grid w-full max-w-7xl items-start gap-x-2 px-6 pb-8 lg:grid-cols-[minmax(0,1fr)_calc((100%-6rem)/4)] lg:grid-rows-[auto_1fr]">
+    <main className="group/palco grid w-full items-start gap-x-2 px-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_calc((100%-6rem)/4)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:group-has-[[name=largo]:checked]/palco:col-span-2">
         <Leitor key={video.id} id={video.id} nome={`${video.artista} – ${video.titulo}`} seguintes={[...doArtista, ...aleatorios].map((v) => v.id)} />
       </div>

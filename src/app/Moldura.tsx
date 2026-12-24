@@ -98,11 +98,12 @@ function PainelDoMenu({ titulo, descricao, categorias, lista, videos }: Mega) {
   );
 }
 
+// largo: a barra ocupa a largura toda (página do vídeo).
 // base: vazio na página inicial; "/" nas outras, para o logotipo voltar à inicial. fundoAderir: fundo do «Quero aderir» no topo.
-export function Cabecalho({ base = "", fundoAderir = "" }: { base?: string; fundoAderir?: string }) {
+export function Cabecalho({ base = "", fundoAderir = "", largo = false }: { base?: string; fundoAderir?: string; largo?: boolean }) {
   return (
     <Topo>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-x-6 px-6 py-6">
+      <div className={`mx-auto flex items-center justify-between gap-x-6 px-6 py-6 ${largo ? "" : "max-w-7xl"}`}>
         {/* As margens negativas deixam o logotipo crescer sem mexer na altura do cabeçalho. */}
         <a href={`${base}#inicio`} className="-my-3 shrink-0">
           <Image src="/logo-ammo-sem-fundo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={58} height={56} loading="eager" className="h-14 w-auto" />
