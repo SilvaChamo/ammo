@@ -125,7 +125,7 @@ export function Cabecalho({ base = "", fundoAderir = "", largo = false, busca }:
     );
   return (
     <Topo>
-      <div className={`mx-auto flex items-center justify-between gap-x-6 px-6 py-6 ${largo ? "" : "max-w-7xl"} ${busca ? "flex-wrap gap-x-3! gap-y-5 sm:flex-nowrap [--alt:2.5rem] [--letra:14px]" : ""}`}>
+      <div className={`mx-auto flex items-center justify-between gap-x-6 px-6 py-6 ${largo ? "" : "max-w-7xl"} ${busca ? "flex-wrap gap-x-3! gap-y-5 sm:flex-nowrap [--alt:2.25rem] [--letra:14px]" : ""}`}>
         {/* As margens negativas deixam o logotipo crescer sem mexer na altura do cabeçalho. */}
         <div className="flex shrink-0 items-center gap-3">
           <a href={`${base}#inicio`} className="-my-3 shrink-0">
