@@ -30,9 +30,9 @@ export default function Busca({ videos }: { videos: Pick<Musica, "id" | "titulo"
         onChange={(e) => setTexto(e.target.value)}
         placeholder="Pesquisar vídeos"
         aria-label="Pesquisar vídeos"
-        className="h-(--alt) min-w-0 flex-1 rounded-l-full border border-white/20 bg-black px-4 text-(length:--letra) placeholder:text-neutral-400"
+        className="h-10 min-w-0 flex-1 rounded-l-full border border-white/20 bg-black px-4 text-(length:--letra) placeholder:text-neutral-400"
       />
-      <button type="submit" aria-label="Pesquisar" className="grid h-(--alt) w-[calc(var(--alt)*1.75)] shrink-0 cursor-pointer place-items-center rounded-r-full border border-l-0 border-white/20 bg-white/10">
+      <button type="submit" aria-label="Pesquisar" className="grid h-10 w-[calc(var(--alt)*1.75)] shrink-0 cursor-pointer place-items-center rounded-r-full border border-l-0 border-white/20 bg-white/10">
         <svg viewBox="0 0 24 24" className="size-[calc(var(--alt)/2)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" />
         </svg>
