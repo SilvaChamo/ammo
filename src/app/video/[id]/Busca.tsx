@@ -7,12 +7,17 @@ import { slug } from "../../catalogo";
 import type { Musica } from "../../catalogo";
 import { tocarAoAbrir } from "../../pausar";
 
-// A busca da barra do topo: procura por título ou artista, sem ligar a acentos. Enter abre o primeiro resultado.
+// A busca da barra do topo: procura nos vídeos do site por título ou artista, sem ligar a acentos. Enter abre o primeiro resultado.
 export default function Busca({ videos }: { videos: Pick<Musica, "id" | "titulo" | "artista">[] }) {
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const procura = slug(texto).replace(/^-|-$/g, "");
-  const achados = procura ? videos.filter((v) => slug(`${v.artista} ${v.titulo}`).includes(procura)).slice(0, 8) : [];
+  // Palavra a palavra, com «c» e «k» iguais («Cadoda» é «Kadoda»); «moçambique», «música» e «vídeo» a mais não contam.
+  const igual = (t: string) => t.replaceAll("k", "c");
+  const todas = procura.split("-");
+  const uteis = todas.filter((p) => !["mocambique", "musica", "video"].includes(p));
+  const palavras = (uteis.length ? uteis : todas).map(igual);
+  const achados = procura ? videos.filter((v) => palavras.every((p) => igual(slug(`${v.artista} ${v.titulo}`)).includes(p))).slice(0, 8) : [];
 
   const abrir = (e: FormEvent) => {
     e.preventDefault();
