@@ -12,7 +12,7 @@ export default function SegundaSecao({ nome }: { nome: ReactNode }) {
       <div className="ml-[calc(50%-50vw)] w-screen bg-neutral-900/90 shadow-[0_1px_1px_rgb(255_255_255/0.2)]">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 [&_p]:text-[17px]">
           {/* As setas das notícias entram aqui (CarrosselDeNoticias). */}
-          <span id="setas-da-faixa" className="flex items-center gap-3" />
+          <span id="setas-da-faixa" className="flex items-center gap-[9px]" />
           {nome}
         </div>
       </div>

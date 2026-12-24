@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAlvo } from "./CarrosselDeNoticias";
+import Frequencia from "./Frequencia";
+import Icone from "./Icone";
 import { VIDEOS_COM_IMAGEM } from "./catalogo";
 import { VIDEOS } from "./lista-videos";
 import { avisarQueVaiTocar, ORIGEM, useCalarQuandoOutroToca, usePausarAoSair } from "./pausar";
@@ -16,22 +18,23 @@ const PREPARAR = 5; // segundos de música depois dos quais o vídeo seguinte é
 const TROCAR = 0.8; // segundos antes do fim em que se passa para ele, antes do ecrã final do YouTube
 
 const PAUSA_PILULA =
-  "grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-[6px] border-white/20 bg-white bg-clip-padding text-[#7b1d1d] hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
+  "grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-white bg-clip-content p-[3px] text-[#7b1d1d] hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
 const REDONDO =
   "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
 const SETA_VIDEO =
-  "grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-white/60 bg-black/50 hover:animate-[bandeira_1.5s_ease-in-out_infinite] focus-visible:animate-[bandeira_1.5s_ease-in-out_infinite] motion-reduce:animate-none";
+  "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/40 hover:border-white";
 
 // Há dois leitores sobrepostos: um à vista e outro escondido, que carrega o vídeo seguinte.
 // Assim a troca é feita sem o círculo de espera e sem parar.
 export default function BannerVideo({ children, abaixo, pontos = null, secaoDepois, pausaEmPilula = false }: { children: ReactNode | ((som: ReactNode, musica: ReactNode, nome: ReactNode, pausa: ReactNode) => ReactNode); abaixo: ReactNode; controlesAcima?: boolean; pontos?: ReactNode; secaoDepois?: (nome: ReactNode) => ReactNode; pausaEmPilula?: boolean }) {
-  // Na Início 2 as setas do vídeo vão para a secção de notícias (#setas-do-video), com o tamanho que já têm.
-  const alvoVideo = useAlvo("setas-do-video");
+  // Na Início 2 o anterior, o play e o seguinte vão para a faixa do título (#setas-da-faixa).
+  const alvoVideo = useAlvo("setas-da-faixa");
   const leitorA = useRef<HTMLIFrameElement>(null);
   const leitorB = useRef<HTMLIFrameElement>(null);
   const [carregar, setCarregar] = useState(false);
   const [parado, setParado] = useState(false);
   const [som, setSom] = useState(false);
+  const [aSoar, setASoar] = useState(false); // o vídeo à vista está mesmo a tocar
   const [vista, setVista] = useState({ leitor: 0, musica: 0 });
   const troca = useRef({ leitor: 0, musica: 0, alvo: 0, fase: "tocar" as "tocar" | "preparar" | "pronto" | "entrar", som: false, parado: false, passo: 1 });
   usePausarAoSair(leitorA);
@@ -69,6 +72,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
       if (typeof info?.playerState === "number") d.estado = info.playerState;
       if (typeof info?.currentTime === "number") d.tempo = info.currentTime;
       if (typeof info?.duration === "number") d.duracao = info.duration;
+      if (n === troca.current.leitor) setASoar(d.estado === 1);
 
       const t = troca.current;
       const outro = 1 - t.leitor;
@@ -182,6 +186,8 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
     setSom(!som);
   }
 
+  const batida = 0.6 + (MUSICAS[vista.musica].id.charCodeAt(0) % 5) * 0.02; // segundos; muda de música para música
+
   // Os controlos do vídeo. Na Início 2 os botões vão para a linha do «Quero aderir» e o nome fica na faixa dos cartões.
   const nome = (
     <p className="min-w-0 truncate text-nota text-neutral-200">
@@ -210,9 +216,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
   );
   const botaoAnterior = (
     <button type="button" onClick={() => saltar(-1)} aria-label="Vídeo anterior" title="Vídeo anterior" className={SETA_VIDEO}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M15 6l-6 6 6 6" />
-      </svg>
+      <Icone nome="anterior" className="h-4 w-4" />
     </button>
   );
   const botaoPausa = (
@@ -224,9 +228,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
   );
   const botaoSeguinte = (
     <button type="button" onClick={() => saltar(1)} aria-label="Vídeo seguinte" title="Vídeo seguinte" className={SETA_VIDEO}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+      <Icone nome="seguinte" className="h-4 w-4" />
     </button>
   );
   const botoesMusica = (
@@ -272,6 +274,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
           ))}
         <div className={secaoDepois ? "absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.5)_75%)]" : "absolute inset-0 bg-[linear-gradient(to_right,rgb(0_0_0/0.85)_20%,rgb(0_45_35/0.75)_75%)]"} />
       </div>
+      {secaoDepois && <Frequencia tocar={aSoar && !parado} batida={batida} />}
       <div className="relative flex flex-1 flex-col justify-center">
         {typeof children === "function" ? children(botaoSom, botoesMusica, nome, botaoPausa) : children}
         {!secaoDepois && controles}
@@ -279,7 +282,7 @@ export default function BannerVideo({ children, abaixo, pontos = null, secaoDepo
       {abaixo}
     </section>
     {secaoDepois?.(nome)}
-    {secaoDepois && alvoVideo && createPortal(<>{botaoAnterior}{botaoSeguinte}</>, alvoVideo)}
+    {secaoDepois && alvoVideo && createPortal(<>{botaoAnterior}{botaoPausa}{botaoSeguinte}</>, alvoVideo)}
     </>
   );
 }

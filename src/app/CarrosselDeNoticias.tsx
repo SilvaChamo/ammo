@@ -1,7 +1,6 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { NOTICIAS } from "./dados-noticias";
 import Icone from "./Icone";
 import { CartaoDaNoticia } from "./Noticias";
@@ -20,13 +19,11 @@ export function useAlvo(id: string) {
 // Uma notícia de cada vez para cima, em volta sem fim, com 3 à vista. Pára com o rato ou o teclado em cima.
 // O título e o botão vêm da página; os pontos ficam antes do botão e as setas depois, e mexem no carrossel.
 // sentido: 1 para a frente, -1 para trás, 0 num salto pelos pontos (sem deslizar).
-// setasNaFaixa: as setas vão para a faixa do topo da Início 2 (#setas-da-faixa); no lugar delas fica o espaço das setas do vídeo (#setas-do-video).
-export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = false }: { titulo: ReactNode; botao: ReactNode; setasNaFaixa?: boolean }) {
+export default function CarrosselDeNoticias({ titulo, botao }: { titulo: ReactNode; botao: ReactNode }) {
   const [n, setN] = useState(0);
   const [sentido, setSentido] = useState(1);
   const [parado, setParado] = useState(false);
   const total = NOTICIAS.length;
-  const alvoFaixa = useAlvo("setas-da-faixa");
 
   useEffect(() => {
     if (parado || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -52,7 +49,7 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         {titulo}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div role="group" aria-label="Escolher a notícia" className="flex items-center">
             {NOTICIAS.map((noticia, i) => (
               <button
@@ -73,10 +70,9 @@ export default function CarrosselDeNoticias({ titulo, botao, setasNaFaixa = fals
             ))}
           </div>
           {botao}
-          {setasNaFaixa ? <span id="setas-do-video" className="flex items-center gap-3" /> : setas}
+          {setas}
         </div>
       </div>
-      {setasNaFaixa && alvoFaixa && createPortal(setas, alvoFaixa)}
       {/* 3 linhas iguais, da altura da notícia mais alta; todas as notícias partem da primeira e deslocam-se daí. */}
     <ul
       aria-label="Notícias em destaque"
