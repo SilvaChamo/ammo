@@ -19,9 +19,13 @@ export default function Busca({ videos }: { videos: Pick<Musica, "id" | "titulo"
   const palavras = (uteis.length ? uteis : todas).map(igual);
   const achados = procura ? videos.filter((v) => palavras.every((p) => igual(slug(`${v.artista} ${v.titulo}`)).includes(p))).slice(0, 8) : [];
 
+  // shortcut: o que não está no site abre a busca do YouTube noutro separador; para os resultados aparecerem aqui é preciso uma chave da API do YouTube.
+  const noYouTube = `https://www.youtube.com/results?search_query=${encodeURIComponent(texto.trim())}`;
+
   const abrir = (e: FormEvent) => {
     e.preventDefault();
-    if (!achados[0]) return;
+    if (!procura) return;
+    if (!achados[0]) return void window.open(noYouTube, "_blank", "noopener");
     tocarAoAbrir(`/video/${achados[0].id}`);
     setTexto("");
     router.push(`/video/${achados[0].id}`);
@@ -51,7 +55,12 @@ export default function Busca({ videos }: { videos: Pick<Musica, "id" | "titulo"
               </Link>
             </li>
           ))}
-          {achados.length === 0 && <li className="px-4 py-2 text-[13px] text-neutral-400">Nenhum vídeo encontrado</li>}
+          {achados.length === 0 && <li className="px-4 py-2 text-[13px] text-neutral-400">Nenhum resultado encontrado no site</li>}
+          <li className="border-t border-white/15">
+            <a href={noYouTube} target="_blank" rel="noopener noreferrer" className="block truncate px-4 py-2 text-[13px] font-bold text-[#fcd116]">
+              Procurar «{texto.trim()}» no YouTube
+            </a>
+          </li>
         </ul>
       )}
     </form>
