@@ -29,6 +29,10 @@ export const VIDEOS = [
 
 // Mais clipes (sem data de publicação): entram na página de vídeos, na lista ao lado e na busca.
 export const MAIS_VIDEOS = [
+  { id: "unz2Z-F9cDk", titulo: "Xipoko (Kadoda)", artista: "Ziqo com Sslowli" },
+  { id: "G8bkktxd688", titulo: "Kadoda Ta Bater", artista: "Cizer Boss" },
+  { id: "fHfmQ2OqiWY", titulo: "Kadoda", artista: "Djey Djey com Parte Pedra" },
+  { id: "r30PJEw5erc", titulo: "Passarinho (Kadoda)", artista: "Mr Kuka" },
   { id: "iB9akTOC_-Q", titulo: "Xa Hlakahla", artista: "Mr. Bow" },
   { id: "a8fCBv-k668", titulo: "Niringuene (Remix)", artista: "Carlos Jambo com Mr. Bow" },
   { id: "mMkwCOUT_u8", titulo: "Nita Vuya", artista: "Mr Xikheto com Mr. Bow" },
