@@ -12,6 +12,8 @@ import Icone, { NomeDoIcone } from "../Icone";
 import { alternar, guardar, useGuardado } from "../guardado";
 import { BOTAO_MEDIO, Janela, Pagamento, Partilhar, PRECO_MT } from "../Janelas";
 import { avisarQueVaiTocar, useCalarQuandoOutroToca } from "../pausar";
+import Onda, { tempo } from "../Onda";
+import { ouvirSom } from "../som";
 import FAIXAS from "./faixas.json";
 
 type Faixa = {
@@ -65,7 +67,7 @@ const limparEndereco = () => {
   location.hash = "";
 };
 
-const tempo = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const semAcentos = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 // Sem capa verdadeira: um fundo próprio de cada artista ou álbum, sempre o mesmo.
 function Capa({ nome, capa, className }: { nome: string; capa?: string; className: string }) {
@@ -116,38 +118,6 @@ function BolaDeTocar({ aTocar, onClick, nome, className = "h-10 w-10" }: { aToca
     <button type="button" onClick={onClick} aria-label={`${aTocar ? "Pausar" : "Tocar"} ${nome}`} className={`${className} grid shrink-0 cursor-pointer place-items-center rounded-full bg-white text-black hover:bg-[#f50] hover:text-white`}>
       <Icone nome={aTocar ? "pausa" : "tocar"} className="h-1/2 w-1/2 fill-current" />
     </button>
-  );
-}
-
-// A onda vem do próprio áudio; por cima fica um cursor invisível, para saltar com o rato ou o teclado.
-function Onda({ faixa, pos, saltar }: { faixa: Faixa; pos: number | null; saltar: (s: number) => void }) {
-  const desenho = useMemo(() => faixa.onda.map((v, i) => `M${i * 3} ${70 - v * 0.7}h2V70h-2zM${i * 3} 71h2v${v * 0.29}h-2z`).join(""), [faixa]);
-  const parte = pos === null ? 0 : Math.min(1, pos / faixa.segundos);
-  const svg = (cor: string) => (
-    <svg viewBox={`0 0 ${faixa.onda.length * 3} 100`} preserveAspectRatio="none" aria-hidden="true" className={`absolute inset-0 h-full w-full ${cor}`}>
-      <path d={desenho} fill="currentColor" />
-    </svg>
-  );
-  return (
-    <div className="relative h-[60px]">
-      {svg("text-neutral-400")}
-      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${(1 - parte) * 100}% 0 0)` }}>
-        {svg("text-[#f50]")}
-      </div>
-      <input
-        type="range"
-        min={0}
-        max={faixa.segundos}
-        value={pos ?? 0}
-        onChange={(e) => saltar(Number(e.target.value))}
-        aria-label={`Posição em ${faixa.titulo}`}
-        aria-valuetext={tempo(pos ?? 0)}
-        className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
-      />
-      <span className="pointer-events-none absolute inset-0 peer-focus-visible:outline" />
-      {pos !== null && <span className="pointer-events-none absolute bottom-5 left-0 bg-black/80 px-1 text-[11px] text-[#f50]">{tempo(pos)}</span>}
-      <span className="pointer-events-none absolute bottom-5 right-0 bg-black/80 px-1 text-[11px]">{tempo(faixa.segundos)}</span>
-    </div>
   );
 }
 
@@ -204,6 +174,7 @@ export default function SistemaDeAudio() {
   const [tab, setTab] = useState<Tab>("Todas");
   const [artista, setArtista] = useState<string | null>(null);
   const [mostrar, setMostrar] = useState(POR_VEZ);
+  const [pesquisa, setPesquisa] = useState("");
   const [abertos, setAbertos] = useState<string[]>([]);
   const [sugestoes, setSugestoes] = useState(0);
   const [partilha, setPartilha] = useState<{ titulo: string; caminho: string } | null>(null);
@@ -339,7 +310,10 @@ export default function SistemaDeAudio() {
     Playlists: [],
     Republicações: [...ALBUNS, ...TODAS.map(solta)].filter((e) => guardado.republicados.includes(e.chave)),
   };
-  const filtradas = artista ? porTab[tab].filter((e) => e.artista === artista) : porTab[tab];
+  // A pesquisa procura em todas as músicas e álbuns, seja qual for o separador.
+  const procurado = semAcentos(pesquisa.trim());
+  const doSeparador = procurado ? [...ALBUNS, ...TODAS.map(solta)].filter((e) => semAcentos(`${e.artista} ${e.titulo}`).includes(procurado)) : porTab[tab];
+  const filtradas = artista ? doSeparador.filter((e) => e.artista === artista) : doSeparador;
   const entradas = filtradas.slice(0, mostrar);
   const titulos: Record<Tab, string> = { Todas: "Recentes", Populares: "Mais ouvidas neste navegador", Faixas: "Faixas", Álbuns: "Álbuns", Singles: "Singles", Playlists: "Playlists", Republicações: "Republicações" };
   const vazio: Partial<Record<Tab, string>> = { Populares: "Ainda não ouviu nenhuma faixa neste navegador.", Playlists: "Ainda sem playlists. Carregue em «Playlist» numa música para criar uma.", Republicações: "Ainda não republicou nada." };
@@ -389,7 +363,7 @@ export default function SistemaDeAudio() {
           </div>
 
           <div className="min-w-0 sm:mt-2">
-            <Onda faixa={f} pos={f.id === actual ? pos : null} saltar={(s) => saltar(f.id, s)} />
+            <Onda faixa={f} pos={f.id === actual ? pos : null} viva={f.id === actual && aTocar} saltar={(s) => saltar(f.id, s)} />
           </div>
 
           {e.album && (
@@ -552,15 +526,26 @@ export default function SistemaDeAudio() {
               )}
 
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg">{titulos[tab]}</h2>
+                <h2 className="text-lg">{procurado ? "Resultados" : titulos[tab]}</h2>
+                <input
+                  type="search"
+                  value={pesquisa}
+                  onChange={(e) => {
+                    setPesquisa(e.target.value);
+                    setMostrar(POR_VEZ);
+                  }}
+                  placeholder="Pesquisar músicas ou artistas"
+                  aria-label="Pesquisar músicas ou artistas"
+                  className="ml-auto h-8 w-full rounded border border-white/20 bg-black px-3 text-[13px] placeholder:text-neutral-400 sm:w-[21rem]"
+                />
                 {artista && (
                   <button type="button" onClick={() => escolherArtista(null)} aria-label={`Deixar de ver só ${artista}`} className={`${BOTAO_MEDIO} border-[#f50] text-[#f50]`}>
                     {artista} ×
                   </button>
                 )}
               </div>
-              <div className="space-y-10">{tab === "Playlists" ? guardado.playlists.map(playlist) : entradas.filter((e) => e.chave !== partilhada?.chave).map(entrada)}</div>
-              {(tab === "Playlists" ? guardado.playlists : filtradas).length === 0 && <p className="py-10 text-center text-neutral-400">{vazio[tab] ?? "Sem músicas aqui."}</p>}
+              <div className="space-y-10">{tab === "Playlists" && !procurado ? guardado.playlists.map(playlist) : entradas.filter((e) => e.chave !== partilhada?.chave).map(entrada)}</div>
+              {(tab === "Playlists" && !procurado ? guardado.playlists : filtradas).length === 0 && <p className="py-10 text-center text-neutral-400">{procurado ? "Nenhuma música encontrada" : (vazio[tab] ?? "Sem músicas aqui.")}</p>}
               {filtradas.length > mostrar && (
                 <button type="button" onClick={() => setMostrar((m) => m + POR_VEZ)} className={`${BOTAO_MEDIO} mx-auto mt-10 flex`}>
                   Ver mais
@@ -612,7 +597,8 @@ export default function SistemaDeAudio() {
           ref={audio}
           preload="metadata"
           loop={repetir === "uma"}
-          onPlay={() => {
+          onPlay={(e) => {
+            ouvirSom(e.currentTarget);
             avisarQueVaiTocar(nome);
             setATocar(true);
             setFalhou(false);
