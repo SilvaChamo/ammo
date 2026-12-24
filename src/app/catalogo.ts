@@ -1,5 +1,5 @@
 // Exemplos que estão no YouTube, nas categorias do plano. Falta cada artista confirmar o que fica no catálogo.
-import { VIDEOS } from "./lista-videos";
+import { MAIS_VIDEOS, VIDEOS } from "./lista-videos";
 import { SO_AUDIO } from "./so-audio";
 
 // seguintes: o resto de um álbum ou EP.
@@ -199,6 +199,7 @@ export const TODOS_OS_VIDEOS: Musica[] = [
       ...MUSICAS.Singles,
       ...MUSICAS.Duetos,
       ...MUSICAS.Featuring,
+      ...MAIS_VIDEOS,
     ].map((v) => [v.id, v]),
   ).values(),
 ];
