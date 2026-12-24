@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Musica, VIDEO_POR_ID, VIDEOS_COM_IMAGEM } from "../../catalogo";
+import { VIDEOS } from "../../lista-videos";
 import { Cabecalho, Rodape } from "../../Moldura";
+import Busca from "./Busca";
 import Conversa from "./Conversa";
 import Leitor from "./Leitor";
 
@@ -25,24 +27,47 @@ function relacionados(id: string, artista: string) {
   return { doArtista, aleatorios };
 }
 
-function ALista({ videos, className }: { videos: Musica[]; className: string }) {
+const CARTAO = "group flex gap-2.5 p-0.5";
+const MINIATURA = "relative aspect-video w-[clamp(7rem,11.5vw,14rem)] shrink-0 bg-neutral-900";
+
+function Imagem({ id }: { id: string }) {
+  return <Image src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" fill unoptimized className="object-cover" />;
+}
+
+// O 1.º cartão junta várias músicas: abre a primeira e, no fim de cada uma, o leitor passa à seguinte.
+function CartaoDeVarias({ videos, titulo }: { videos: Musica[]; titulo: string }) {
   return (
-    <ul className={className}>
-      {videos.map((v) => (
-        <li key={v.id} className="odd:bg-white/5">
-          <Link href={`/video/${v.id}`} className="group flex gap-3 p-2">
-            <span className="relative aspect-video w-[clamp(7rem,10vw,14rem)] shrink-0 overflow-hidden bg-neutral-900">
-              <Image src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" fill unoptimized className="object-cover" />
-            </span>
-            <span className="min-w-0">
-              <span className="titulo block text-sm group-hover:text-[#fcd116]">{v.titulo}</span>
-              <span className="mt-1 block text-xs text-neutral-400">{v.artista}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <Link href={`/video/${videos[0].id}`} className={`${CARTAO} pt-4`}>
+        <span className={MINIATURA}>
+          <span aria-hidden="true" className="absolute inset-x-4 -top-2 h-0.5 bg-white/25" />
+          <span aria-hidden="true" className="absolute inset-x-2 -top-1 h-0.5 bg-white/50" />
+          <Imagem id={videos[0].id} />
+          <span className="absolute bottom-1 right-1 bg-black/80 px-1.5 py-0.5 text-xs font-bold">{videos.length} vídeos</span>
+        </span>
+        <span className="min-w-0">
+          <span className="titulo line-clamp-3 text-base leading-snug! group-hover:text-[#fcd116]">{titulo}</span>
+          <span className="mt-1 block text-xs text-neutral-400">Playlist</span>
+        </span>
+      </Link>
+    </li>
   );
+}
+
+function ALista({ videos }: { videos: Musica[] }) {
+  return videos.map((v) => (
+    <li key={v.id} className="odd:bg-white/5">
+      <Link href={`/video/${v.id}`} className={CARTAO}>
+        <span className={MINIATURA}>
+          <Imagem id={v.id} />
+        </span>
+        <span className="min-w-0">
+          <span className="titulo line-clamp-3 text-base leading-snug! group-hover:text-[#fcd116]">{v.titulo}</span>
+          <span className="mt-1 block text-xs text-neutral-400">{v.artista}</span>
+        </span>
+      </Link>
+    </li>
+  ));
 }
 
 export async function generateMetadata({ params }: PageProps<"/video/[id]">): Promise<Metadata> {
@@ -53,38 +78,40 @@ export async function generateMetadata({ params }: PageProps<"/video/[id]">): Pr
 // O endereço é lido dentro do Suspense, para a navegação até aqui ser imediata.
 export default function PaginaDoVideo({ params }: PageProps<"/video/[id]">) {
   return (
-    <>
-      <Cabecalho base="/" largo />
+    <div className="recto contents">
+      <Cabecalho base="/" largo busca={<Busca videos={VIDEOS_COM_IMAGEM.map(({ id, titulo, artista }) => ({ id, titulo, artista }))} />} />
       <Suspense fallback={<main className="min-h-screen bg-[#181818]" />}>
         <Conteudo params={params} />
       </Suspense>
       <Rodape />
-    </>
+    </div>
   );
 }
 
-// Como no YouTube: o leitor e os comentários à esquerda, a lista numa coluna de um quarto, até ao fim, com 8px entre as duas.
+// Como no YouTube: o leitor e os comentários à esquerda, a lista à direita, até ao fim, com 16px entre as duas.
 // Com «Alargar» (em Conversa) o leitor ocupa as duas e a lista desce para baixo dele; só muda o CSS, o vídeo continua.
 async function Conteudo({ params }: Pick<PageProps<"/video/[id]">, "params">) {
   const video = VIDEO_POR_ID.get((await params).id);
   if (!video) notFound();
   const { doArtista, aleatorios } = relacionados(video.id, video.artista);
+  const data = VIDEOS.find((v) => v.id === video.id)?.data;
+  const publicado = data && new Date(data).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
     <div className="bg-[#181818]">
-    <main className="group/palco grid w-full items-start gap-x-2 px-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_calc((100%-6rem)/4)] lg:grid-rows-[auto_1fr]">
+    <main className="group/palco grid w-full items-start gap-x-4 px-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_clamp(18rem,25%,29rem)] lg:grid-rows-[auto_1fr]">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:group-has-[[name=largo]:checked]/palco:col-span-2">
         <Leitor key={video.id} id={video.id} nome={`${video.artista} – ${video.titulo}`} seguintes={[...doArtista, ...aleatorios].map((v) => v.id)} />
       </div>
       <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-        <Conversa key={`conversa-${video.id}`} id={video.id} titulo={video.titulo} artista={video.artista} />
+        <Conversa key={`conversa-${video.id}`} id={video.id} titulo={video.titulo} artista={video.artista} doArtista={doArtista.length + 1} publicado={publicado} />
       </div>
 
-      {/* Os do artista ficam à altura da janela do leitor, com scroll; ela tira-se da largura desta coluna:
-          o leitor tem 3 vezes essa largura mais 5,5rem, em 16:9. */}
-      <aside aria-label="A seguir" className="mt-8 min-w-0 [container-type:inline-size] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:group-has-[[name=largo]:checked]/palco:row-span-1 lg:group-has-[[name=largo]:checked]/palco:row-start-2 lg:group-has-[[name=largo]:checked]/palco:mt-5">
-        {doArtista.length > 0 && <ALista videos={doArtista} className="max-h-96 overflow-y-auto lg:max-h-[calc((300cqw+5.5rem)*9/16)]" />}
-        <ALista videos={aleatorios} className={doArtista.length > 0 ? "mt-3" : ""} />
+      <aside aria-label="A seguir" className="mt-8 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:group-has-[[name=largo]:checked]/palco:row-span-1 lg:group-has-[[name=largo]:checked]/palco:row-start-2 lg:group-has-[[name=largo]:checked]/palco:mt-5">
+        <ul>
+          <CartaoDeVarias videos={doArtista.length > 1 ? doArtista : aleatorios} titulo={doArtista.length > 1 ? `Mais músicas de ${video.artista}` : "Mais músicas"} />
+          <ALista videos={[...doArtista, ...aleatorios]} />
+        </ul>
       </aside>
     </main>
     </div>

@@ -98,16 +98,41 @@ function PainelDoMenu({ titulo, descricao, categorias, lista, videos }: Mega) {
   );
 }
 
-// largo: a barra ocupa a largura toda (página do vídeo).
+// largo: a barra ocupa a largura toda (página do vídeo). busca: fica ao centro e o menu passa todo para o botão depois do «Fazer login».
 // base: vazio na página inicial; "/" nas outras, para o logotipo voltar à inicial. fundoAderir: fundo do «Quero aderir» no topo.
-export function Cabecalho({ base = "", fundoAderir = "", largo = false }: { base?: string; fundoAderir?: string; largo?: boolean }) {
+export function Cabecalho({ base = "", fundoAderir = "", largo = false, busca }: { base?: string; fundoAderir?: string; largo?: boolean; busca?: ReactNode }) {
+  const itens = MENU.map((item) =>
+      item.mega ? (
+        // Fechado: quem usa o menu abre o que quer ver.
+        <details key={item.href} className="group/sub">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-3 [&::-webkit-details-marker]:hidden">
+            {item.texto}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/sub:rotate-180">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </summary>
+          {item.mega.categorias.map((c) => (
+            <a key={c.href} href={c.href} className="block py-2.5 pl-11 pr-6 text-neutral-300 hover:text-[#fcd116]">
+              {c.texto}
+            </a>
+          ))}
+        </details>
+      ) : (
+        <Link key={item.href} href={item.href} className="block px-6 py-3 hover:text-[#fcd116]">
+          {item.texto}
+        </Link>
+      ),
+    );
   return (
     <Topo>
-      <div className={`mx-auto flex items-center justify-between gap-x-6 px-6 py-6 ${largo ? "" : "max-w-7xl"}`}>
+      <div className={`mx-auto flex items-center justify-between gap-x-6 px-6 py-6 ${largo ? "" : "max-w-7xl"} ${busca ? "flex-wrap gap-x-3! gap-y-5 sm:flex-nowrap [--alt:2.5rem] [--letra:14px]" : ""}`}>
         {/* As margens negativas deixam o logotipo crescer sem mexer na altura do cabeçalho. */}
-        <a href={`${base}#inicio`} className="-my-3 shrink-0">
-          <Image src="/logo-ammo-sem-fundo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={58} height={56} loading="eager" className="h-14 w-auto" />
-        </a>
+        <div className="flex shrink-0 items-center gap-3">
+          <a href={`${base}#inicio`} className="-my-3 shrink-0">
+            <Image src="/logo-ammo-sem-fundo.png" alt="AMMO – Associação dos Músicos Moçambicanos" width={58} height={56} loading="eager" className="h-14 w-auto" />
+          </a>
+        </div>
+        {busca ?? (
         <nav aria-label="Principal" className="hidden gap-x-4 text-[length:min(var(--text-base)-1px,1.0625rem)] md:flex lg:gap-x-6">
           {MENU.map((item) =>
             item.mega ? (
@@ -127,35 +152,13 @@ export function Cabecalho({ base = "", fundoAderir = "", largo = false }: { base
             ),
           )}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link href="/entrar" className={`${BOTAO} text-[15px]! ${base ? "bg-white text-black" : "bg-white text-black md:bg-transparent md:text-white md:group-data-[rolou]/topo:bg-white md:group-data-[rolou]/topo:text-black"} ${fundoAderir}`}>
+        )}
+        <div className={`flex items-center gap-3 ${busca ? "redondo" : ""}`}>
+          <Link href="/entrar" className={`${BOTAO} text-[15px]! ${base ? "bg-white text-black" : "bg-white text-black md:bg-transparent md:text-white md:group-data-[rolou]/topo:bg-white md:group-data-[rolou]/topo:text-black"} ${fundoAderir} ${busca ? "h-(--alt)! text-(length:--letra)!" : ""}`}>
             Fazer login
             <Seta />
           </Link>
-          <MenuMovel>
-            {MENU.map((item) =>
-              item.mega ? (
-                // Fechado: quem usa o menu abre o que quer ver.
-                <details key={item.href} className="group/sub">
-                  <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-3 [&::-webkit-details-marker]:hidden">
-                    {item.texto}
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-open/sub:rotate-180">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </summary>
-                  {item.mega.categorias.map((c) => (
-                    <a key={c.href} href={c.href} className="block py-2.5 pl-11 pr-6 text-neutral-300 hover:text-[#fcd116]">
-                      {c.texto}
-                    </a>
-                  ))}
-                </details>
-              ) : (
-                <Link key={item.href} href={item.href} className="block px-6 py-3 hover:text-[#fcd116]">
-                  {item.texto}
-                </Link>
-              ),
-            )}
-          </MenuMovel>
+          <MenuMovel sempre={Boolean(busca)}>{itens}</MenuMovel>
         </div>
       </div>
     </Topo>

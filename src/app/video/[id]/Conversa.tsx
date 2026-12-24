@@ -18,7 +18,7 @@ function Bola({ letra }: { letra: string }) {
   );
 }
 
-export default function Conversa({ id, titulo, artista }: { id: string; titulo: string; artista: string }) {
+export default function Conversa({ id, titulo, artista, doArtista, publicado }: { id: string; titulo: string; artista: string; doArtista: number; publicado?: string }) {
   const guardado = useGuardado();
   const [texto, setTexto] = useState("");
   const [nome, setNome] = useState("");
@@ -59,23 +59,26 @@ export default function Conversa({ id, titulo, artista }: { id: string; titulo: 
 
   return (
     <>
-      {/* Numa só linha no computador: o que não couber do título e do nome fica com reticências. */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4 xl:flex-nowrap">
-        <div className="flex min-w-0 flex-wrap items-center gap-3 xl:flex-nowrap">
+      {/* Como no YouTube: o título numa linha; por baixo o artista com «Seguir» e, à direita, os botões. */}
+      <h1 title={`${artista} – ${titulo}`} className="titulo mt-4 text-lg sm:text-xl">
+        {artista} – {titulo}
+      </h1>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+        <div className="flex min-w-0 items-center gap-3">
           <Bola letra={artista[0]} />
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 xl:flex-nowrap">
-            <p title={artista} className="titulo min-w-0 truncate font-black! [-webkit-text-stroke:0.045em_currentColor]!">
-              {artista}:
+          <div className="min-w-0">
+            <p title={artista} className="titulo truncate">
+              {artista}
             </p>
-            <h1 title={titulo} className="min-w-0 font-bold! [-webkit-text-stroke:0]! xl:truncate">
-              {titulo}
-            </h1>
+            <p className="text-xs text-neutral-400">
+              {doArtista} {doArtista === 1 ? "vídeo" : "vídeos"} na AMMO
+            </p>
           </div>
           <button type="button" aria-pressed={aSeguir} onClick={() => alternar("seguidos", artista)} className={`${BOTAO_MEDIO} h-7! shrink-0 border-[#d21034]! bg-[#d21034] text-white aria-pressed:bg-transparent`}>
             {aSeguir ? "A seguir" : "Seguir"}
           </button>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="redondo flex shrink-0 flex-wrap gap-2">
           <button type="button" aria-pressed={guardado.gostos.includes(chave)} onClick={() => marcar("gostos")} className={`${BOTAO_MEDIO} ${ACESO}`}>
             <Icone nome="polegar" className="h-4 w-4" />
             Gosto
@@ -91,6 +94,17 @@ export default function Conversa({ id, titulo, artista }: { id: string; titulo: 
             Alargar
           </label>
         </div>
+      </div>
+
+      {/* A caixa de detalhes, como no YouTube: só com o que se sabe do vídeo. */}
+      <div className="mt-3 bg-white/10 p-3 text-[13px]">
+        <p className="font-bold">
+          {publicado && `Publicado no YouTube a ${publicado} · `}
+          <span className="text-neutral-400">#{artista.split(/ com | e /)[0].replace(/[^\p{L}\p{N}]/gu, "")}</span>
+        </p>
+        <p className="mt-1">
+          «{titulo}», vídeo de {artista}
+        </p>
       </div>
 
       <h2 className="mt-6 text-lg">

@@ -156,3 +156,12 @@ body {
     box-shadow: 0 0 0 8px rgb(255 255 255 / 0);
   }
 }
+
+/* Página do vídeo: sem cantos redondos, menos a busca e os botões da direita (.redondo). */
+.recto *:not([role="search"] *, .redondo *) {
+  border-radius: 0 !important;
+}
+
+.redondo :is(button, label) {
+  border-radius: 9999px !important;
+}
